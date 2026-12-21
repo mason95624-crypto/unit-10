@@ -36,12 +36,16 @@
           好奇心重、喜歡動手做且樂於溝通的土木人。本網站完整收錄學期 1～9 單元 AI 實戰成果，涵蓋提示詞工程、自製 Gem、影音剪輯、監工日誌 App、GIS 通報系統、SQLite 工地管理系統、自主檢查 Bot 與 GitHub Skills 甘特圖。
         </p>
       </div>
-      <div class="shrink-0">
+
+             <div class="shrink-0 flex flex-col sm:flex-row gap-3">
+        <button onclick="openIntroModal()" class="w-full md:w-auto px-5 py-3 bg-white hover:bg-slate-100 text-slate-900 font-bold rounded-xl shadow transition flex items-center justify-center gap-2">
+          <span>📄 個人介紹（碩專班報名資料）</span>
+        </button>
         <button onclick="openModal(4)" class="w-full md:w-auto px-5 py-3 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold rounded-xl shadow transition flex items-center justify-center gap-2">
           <span>▶ 觀看自我介紹影片</span>
         </button>
       </div>
-    </div>
+
   </header>
 
   <!-- 3x3 九宮格主內容 -->
@@ -378,7 +382,33 @@
       document.getElementById("modal-body").innerHTML = "";
       document.body.style.overflow = "";
     }
+    function openIntroModal() {
+      document.getElementById("modal-unit").textContent = "個人介紹｜國立高雄科技大學 碩專班報名資料";
+      document.getElementById("modal-title").textContent = "徐閔宥（阿宥）｜自我介紹與學習研究計畫";
+      document.getElementById("modal-body").innerHTML = `
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm space-y-1">
+          <p><strong>姓名：</strong>徐閔宥（阿宥）</p>
+          <p><strong>學歷：</strong>國立高雄科技大學 土木工程系（二技部）／前完成五專學業</p>
+          <p><strong>特質：</strong>好奇心重、喜歡動手做、樂於溝通、追求完美</p>
+          <p><strong>專業技能：</strong>土木工程與測量實務、AI 提示詞工程、自動化工具（Python / Streamlit / Google Apps Script）</p>
+        </div>
+        <div class="space-y-3 text-sm leading-relaxed">
+          <h4 class="font-bold text-slate-900 text-base">一、報考動機</h4>
+          <p>在土木工程學習與實作過程中，我深刻體會到將 AI 工具與自動化流程導入工程管理（如監工日誌、自主檢查、進度甘特圖與 GIS 通報系統）的價值，因此期盼透過研究所進修，進一步結合土木專業與數位科技。</p>
+          <h4 class="font-bold text-slate-900 text-base">二、修課與學習規劃</h4>
+          <p>在學期間預計強化工程管理、資料分析與 AI 應用相關課程，持續透過實作專案累積解決實務問題的能力。</p>
+          <h4 class="font-bold text-slate-900 text-base">三、未來展望</h4>
+          <p>畢業後期望能成為兼具土木工程底子與數位工具開發能力的跨領域人才，為工程品質與效率提升貢獻所長。</p>
+        </div>
+      `;
+      const modal = document.getElementById("modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
 
+
+    
     function closeModalOnBackdrop(event) {
       if (event.target.id === "modal") closeModal();
     }
