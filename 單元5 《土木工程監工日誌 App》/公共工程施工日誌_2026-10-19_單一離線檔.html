@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>公共工程施工日誌 - 捷運環狀線第二階段工程 DF113 標細部設計暨統包工程</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Noto Serif TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm 10mm;
+      }
+      body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .official-table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+      }
+      .official-table th, .official-table td {
+        border: 1px solid #000000 !important;
+        padding: 4px 6px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Top Action Bar (No Print) -->
+  <div class="no-print bg-slate-900 text-white px-6 py-3.5 flex flex-wrap items-center justify-between border-b border-slate-800 sticky top-0 z-40 shadow-sm">
+    <div class="flex items-center gap-3">
+      <span class="font-bold text-base tracking-wide">公共工程施工日誌系統</span>
+      <span class="text-xs text-slate-400">· 行政院公共工程委員會標準格式 (單一離線運行版)</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="window.print()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+        直接列印 / 匯出 PDF
+      </button>
+      <button onclick="saveToLocalStorage()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-lg border border-slate-700 transition-colors">
+        儲存暫存
+      </button>
+    </div>
+  </div>
+
+  <!-- Document View (A4 Standard) -->
+  <main class="max-w-[210mm] mx-auto my-6 p-6 md:p-8 bg-white border border-slate-300 print:border-none shadow-md print:shadow-none print:my-0 print:p-0">
+    <div class="text-center pb-3 border-b-2 border-black mb-3">
+      <h1 id="view-projectName" class="text-xl md:text-2xl font-bold tracking-wider mb-1"></h1>
+      <h2 class="text-lg md:text-xl font-bold tracking-widest text-slate-900 font-serif">公共工程施工日誌</h2>
+      <div class="text-xs text-slate-600 print:text-black mt-0.5">(依行政院公共工程委員會標準格式)</div>
+    </div>
+
+    <!-- Date & Weather -->
+    <div class="flex justify-between items-center text-xs md:text-sm font-sans mb-2 px-1">
+      <div>
+        <span class="font-bold">填表日期：</span>
+        <span id="view-logDate" class="font-semibold underline decoration-slate-400"></span>
+      </div>
+      <div class="flex items-center gap-4">
+        <div>
+          <span class="font-bold">天氣：</span>
+          <span id="view-weather"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contract Schedule Table -->
+    <table class="w-full border-collapse border border-black text-xs mb-3 official-table font-sans">
+      <tbody>
+        <tr>
+          <th class="border border-black bg-slate-100 p-1.5 w-24 text-left font-bold">承攬廠商</th>
+          <td colspan="5" id="view-contractorName" class="border border-black p-1.5 font-medium"></td>
+        </tr>
+        <tr>
+          <th class="border border-black bg-slate-100 p-1.5 text-left font-bold">核定工期</th>
+          <td id="view-approvedDuration" class="border border-black p-1.5 text-center font-mono"></td>
+          <th class="border border-black bg-slate-100 p-1.5 text-left font-bold">累計工期</th>
+          <td id="view-cumulativeDuration" class="border border-black p-1.5 text-center font-mono"></td>
+          <th class="border border-black bg-slate-100 p-1.5 text-left font-bold">剩餘工期</th>
+          <td id="view-remainingDuration" class="border border-black p-1.5 text-center font-mono"></td>
+        </tr>
+        <tr>
+          <th class="border border-black bg-slate-100 p-1.5 text-left font-bold">工期展延</th>
+          <td id="view-extensionDuration" class="border border-black p-1.5 text-center font-mono"></td>
+          <th class="border border-black bg-slate-100 p-1.5 text-left font-bold">開工日期</th>
+          <td id="view-commenceDate" class="border border-black p-1.5 text-center font-mono"></td>
+          <th class="border border-black bg-slate-100 p-1.5 text-left font-bold">完工日期</th>
+          <td id="view-targetCompletionDate" class="border border-black p-1.5 text-center font-mono"></td>
+        </tr>
+        <tr>
+          <th class="border border-black bg-slate-100 p-1.5 text-left font-bold">預定進度</th>
+          <td id="view-plannedProgress" class="border border-black p-1.5 text-center font-mono font-semibold"></td>
+          <th class="border border-black bg-slate-100 p-1.5 text-left font-bold">實際進度</th>
+          <td id="view-actualProgress" class="border border-black p-1.5 text-center font-mono font-semibold"></td>
+          <th class="border border-black bg-slate-100 p-1.5 text-left font-bold">進度比較</th>
+          <td id="view-progressDiff" class="border border-black p-1.5 text-center font-mono font-semibold"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Section 1 -->
+    <div class="mb-3 font-sans">
+      <div class="bg-slate-800 text-white print:text-black print:bg-slate-200 px-2 py-1 text-xs font-bold border border-black">
+        一、依施工計畫書執行按圖施工概況
+      </div>
+      <table class="w-full border-collapse border border-black text-xs official-table">
+        <thead>
+          <tr class="bg-slate-100 print:bg-slate-50">
+            <th class="border border-black p-1 text-center w-10">項次</th>
+            <th class="border border-black p-1 text-left">施工項目 (施工位置及內容)</th>
+            <th class="border border-black p-1 text-center w-14">單位</th>
+            <th class="border border-black p-1 text-right w-20">契約數量</th>
+            <th class="border border-black p-1 text-right w-24">本日完成數量</th>
+            <th class="border border-black p-1 text-right w-24">累計完成數量</th>
+            <th class="border border-black p-1 text-left w-36">備註</th>
+          </tr>
+        </thead>
+        <tbody id="view-constructionBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Section 2 -->
+    <div class="mb-3 font-sans">
+      <div class="bg-slate-800 text-white print:text-black print:bg-slate-200 px-2 py-1 text-xs font-bold border border-black">
+        二、工地材料管理概況
+      </div>
+      <table class="w-full border-collapse border border-black text-xs official-table">
+        <thead>
+          <tr class="bg-slate-100 print:bg-slate-50">
+            <th class="border border-black p-1 text-center w-10">項次</th>
+            <th class="border border-black p-1 text-left">材料名稱及規格</th>
+            <th class="border border-black p-1 text-center w-14">單位</th>
+            <th class="border border-black p-1 text-right w-20">契約數量</th>
+            <th class="border border-black p-1 text-right w-24">本日使用數量</th>
+            <th class="border border-black p-1 text-right w-24">累計使用數量</th>
+            <th class="border border-black p-1 text-left w-36">備註</th>
+          </tr>
+        </thead>
+        <tbody id="view-materialBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Section 3 -->
+    <div class="mb-3 font-sans">
+      <div class="bg-slate-800 text-white print:text-black print:bg-slate-200 px-2 py-1 text-xs font-bold border border-black">
+        三、工地人員及機具管理
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 print:grid-cols-2">
+        <div>
+          <div class="bg-slate-100 print:bg-slate-50 text-[11px] font-bold p-1 border-x border-b border-black text-center">(一) 人員管理</div>
+          <table class="w-full border-collapse border border-black text-xs official-table">
+            <thead>
+              <tr class="bg-slate-50">
+                <th class="border border-black p-1 text-left">工別</th>
+                <th class="border border-black p-1 text-right w-16">本日人數</th>
+                <th class="border border-black p-1 text-right w-16">累計人數</th>
+              </tr>
+            </thead>
+            <tbody id="view-personnelBody"></tbody>
+          </table>
+        </div>
+        <div>
+          <div class="bg-slate-100 print:bg-slate-50 text-[11px] font-bold p-1 border-r border-b border-l-0 md:border-l-0 print:border-l-0 border-black text-center">(二) 機具管理</div>
+          <table class="w-full border-collapse border border-black text-xs official-table">
+            <thead>
+              <tr class="bg-slate-50">
+                <th class="border border-black p-1 text-left">機具名稱</th>
+                <th class="border border-black p-1 text-right w-16">本日數量</th>
+                <th class="border border-black p-1 text-right w-16">累計數量</th>
+              </tr>
+            </thead>
+            <tbody id="view-machineryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4 -->
+    <div class="mb-3 font-sans">
+      <div class="bg-slate-800 text-white print:text-black print:bg-slate-200 px-2 py-1 text-xs font-bold border border-black">
+        四、特定施工項目技術士勾選
+      </div>
+      <div class="border border-black border-t-0 p-2 text-xs bg-white">
+        <div id="view-technicianSummary" class="font-medium"></div>
+        <div id="view-technicianNotes" class="mt-1 text-[11px] text-slate-700 pl-2 border-l border-slate-300"></div>
+      </div>
+    </div>
+
+    <!-- Section 5 -->
+    <div class="mb-3 font-sans">
+      <div class="bg-slate-800 text-white print:text-black print:bg-slate-200 px-2 py-1 text-xs font-bold border border-black">
+        五、工地職業安全衛生與環境維護事項
+      </div>
+      <div class="border border-black border-t-0 p-2 text-xs bg-white space-y-1.5">
+        <div class="font-bold text-slate-900">(一) 施工前檢查事項：</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2 pl-2">
+          <div class="border border-slate-300 p-1.5 bg-slate-50 flex justify-between">
+            <span>1. 勤前教育：</span>
+            <span id="view-preWorkEducation" class="font-bold"></span>
+          </div>
+          <div class="border border-slate-300 p-1.5 bg-slate-50 flex justify-between">
+            <span>2. 新進勞工安衛訓練：</span>
+            <span id="view-newWorkerInsurance" class="font-bold text-[11px]"></span>
+          </div>
+          <div class="border border-slate-300 p-1.5 bg-slate-50 flex justify-between">
+            <span>3. 個人防護具檢查：</span>
+            <span id="view-personalProtective" class="font-bold"></span>
+          </div>
+        </div>
+        <div class="pt-1">
+          <div class="font-bold text-slate-900 mb-0.5">(二) 其他安全衛生及環境事項：</div>
+          <div id="view-otherSafetyNotes" class="pl-2 text-[11px] whitespace-pre-wrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 6 -->
+    <div class="mb-3 font-sans">
+      <div class="bg-slate-800 text-white print:text-black print:bg-slate-200 px-2 py-1 text-xs font-bold border border-black">
+        六、施工取樣試驗紀錄
+      </div>
+      <table class="w-full border-collapse border border-black text-xs official-table">
+        <thead>
+          <tr class="bg-slate-100 print:bg-slate-50">
+            <th class="border border-black p-1 text-left">取樣試驗項目</th>
+            <th class="border border-black p-1 text-left w-36">取樣位置</th>
+            <th class="border border-black p-1 text-center w-20">數量/組數</th>
+            <th class="border border-black p-1 text-left w-32">判定結果</th>
+            <th class="border border-black p-1 text-left w-36">備註</th>
+          </tr>
+        </thead>
+        <tbody id="view-samplingBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Section 7 -->
+    <div class="mb-3 font-sans">
+      <div class="bg-slate-800 text-white print:text-black print:bg-slate-200 px-2 py-1 text-xs font-bold border border-black">
+        七、通知協力廠商辦理事項
+      </div>
+      <table class="w-full border-collapse border border-black text-xs official-table">
+        <thead>
+          <tr class="bg-slate-100 print:bg-slate-50">
+            <th class="border border-black p-1 text-left w-36">協力廠商名稱</th>
+            <th class="border border-black p-1 text-left">受通知事項</th>
+            <th class="border border-black p-1 text-center w-24">辦理期限</th>
+            <th class="border border-black p-1 text-center w-20">辦理情形</th>
+          </tr>
+        </thead>
+        <tbody id="view-subcontractorBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Section 8 -->
+    <div class="mb-4 font-sans">
+      <div class="bg-slate-800 text-white print:text-black print:bg-slate-200 px-2 py-1 text-xs font-bold border border-black">
+        八、重要事項記錄
+      </div>
+      <div class="border border-black border-t-0 p-2 text-xs bg-white space-y-2">
+        <div>
+          <span class="font-bold text-slate-900">1. 主辦機關 / 監造單位指示：</span>
+          <p id="view-ownerInstructions" class="pl-4 text-[11px] whitespace-pre-wrap mt-0.5"></p>
+        </div>
+        <div>
+          <span class="font-bold text-slate-900">2. 工地重要訪客、會勘及稽查：</span>
+          <p id="view-siteInspections" class="pl-4 text-[11px] whitespace-pre-wrap mt-0.5"></p>
+        </div>
+        <div>
+          <span class="font-bold text-slate-900">3. 天候異常與工安無災害紀事：</span>
+          <p id="view-weatherImpact" class="pl-4 text-[11px] whitespace-pre-wrap mt-0.5"></p>
+        </div>
+        <div>
+          <span class="font-bold text-slate-900">4. 其他重要工程紀事：</span>
+          <p id="view-otherNotes" class="pl-4 text-[11px] whitespace-pre-wrap mt-0.5"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Signatures -->
+    <div class="font-sans border border-black p-2 bg-slate-50 print:bg-white">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+        <div class="border border-black p-2 bg-white flex flex-col justify-between min-h-[100px]">
+          <div class="text-xs font-bold border-b border-slate-200 pb-1">【工地主任】簽章</div>
+          <div id="view-signatureContainer" class="my-1 flex items-center justify-center"></div>
+          <div id="view-signDate" class="text-[11px] text-slate-500 text-right"></div>
+        </div>
+        <div class="border border-black p-2 bg-white flex flex-col justify-between min-h-[100px]">
+          <div class="text-xs font-bold border-b border-slate-200 pb-1">專任工程人員 / 品管安衛</div>
+          <div class="my-1 text-xs space-y-1">
+            <div class="flex justify-between"><span>品管人員：</span><span class="font-semibold underline">林志豪 (簽認)</span></div>
+            <div class="flex justify-between"><span>職安人員：</span><span class="font-semibold underline">王大偉 (簽認)</span></div>
+          </div>
+          <div class="text-[10px] text-slate-400 text-right">承攬廠商內部自主查核完成</div>
+        </div>
+        <div class="border border-black p-2 bg-white flex flex-col justify-between min-h-[100px]">
+          <div class="text-xs font-bold border-b border-slate-200 pb-1">監造單位備查簽章</div>
+          <div class="my-2 text-center text-xs text-slate-400 italic">(駐地監造工程師核章欄位)</div>
+          <div class="text-[11px] text-slate-500 text-right">核備日期：民國    年   月   日</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let appData = {"projectName":"捷運環狀線第二階段工程 DF113 標細部設計暨統包工程","contractorName":"臺灣榮工工程股份有限公司 / 互助營造聯合承攬","logDate":"2026-10-19","weatherMorning":"晴","weatherAfternoon":"多雲","approvedDuration":1450,"cumulativeDuration":428,"remainingDuration":1022,"extensionDuration":0,"commenceDate":"2025-08-18","targetCompletionDate":"2029-08-06","plannedProgress":29.85,"actualProgress":30.12,"constructionItems":[{"id":"c1","itemName":"B2F 基礎版第 3 區塊鋼筋綁紮 (D25/D19 雙向雙層)","unit":"噸 (t)","contractQty":"480","todayQty":"18.5","cumulativeQty":"162.0","remarks":"配合監造查驗停留點 (Hold Point) 隱蔽查驗合格"},{"id":"c2","itemName":"B2F 側牆及導溝模板組立、支撐補強作業","unit":"m²","contractQty":"3,200","todayQty":"145","cumulativeQty":"980","remarks":"使用熱浸鍍鋅系統模板，垂直度校正公差 ±3mm"},{"id":"c3","itemName":"連續壁端板清刷、超音波接縫泥膜沖洗檢測","unit":"單元","contractQty":"68","todayQty":"1","cumulativeQty":"45","remarks":"單元 W32 超音波檢測合格，無泥膜包夾現象"},{"id":"c4","itemName":"土方第四階段機械開挖、殘土裝車運棄","unit":"m³","contractQty":"45,000","todayQty":"650","cumulativeQty":"18,400","remarks":"運至合法土資場 (運土聯單編號：E-1151019-01~26)"}],"specificItemA":"深開挖擋土支撐工程 (第四層 H400 型鋼內支撐架設及千斤頂預力施加)","specificItemADetails":"千斤頂預力值達設計值 85 tf，油壓表校正記錄備查，應變規監測正常。","specificItemB":"結構預拌混凝土大體積澆置作業 (水化熱控制)","specificItemBDetails":"預拌混凝土進場溫度量測 28.5℃ (規範上限 32℃)，熱電偶測溫線埋設完成。","materialItems":[{"id":"m1","name":"竹節鋼筋 SD420W (D25)","unit":"噸 (t)","contractQty":"2,800","todayQty":"24.2","cumulativeQty":"1,120.5","remarks":"東和鋼鐵產製，附出廠材質檢驗證明書與無輻射證明"},{"id":"m2","name":"預拌混凝土 280 kgf/cm² (常態抗滲混凝土)","unit":"m³","contractQty":"16,500","todayQty":"120.0","cumulativeQty":"6,450.0","remarks":"國產建材實業，進場自主坍度試驗 16.5cm (規範 15±3cm)"},{"id":"m3","name":"高強度扭剪型螺栓 F10T M22","unit":"組","contractQty":"4,500","todayQty":"180","cumulativeQty":"2,400","remarks":"符合 CNS 11328 規範，電動扭矩板手鎖固"}],"personnelItems":[{"id":"p1","role":"工地主任","todayCount":1,"cumulativeCount":428},{"id":"p2","role":"專任工程人員 (技師)","todayCount":1,"cumulativeCount":130},{"id":"p3","role":"品管人員","todayCount":2,"cumulativeCount":856},{"id":"p4","role":"職業安全衛生管理員","todayCount":2,"cumulativeCount":856},{"id":"p5","role":"現場監造工程師","todayCount":3,"cumulativeCount":1284},{"id":"p6","role":"鋼筋技術工","todayCount":14,"cumulativeCount":4890},{"id":"p7","role":"模板技術工","todayCount":12,"cumulativeCount":4210},{"id":"p8","role":"混凝土澆置工","todayCount":6,"cumulativeCount":1650},{"id":"p9","role":"重機械操作手","todayCount":4,"cumulativeCount":1420},{"id":"p10","role":"交通維持旗手 / 保全","todayCount":4,"cumulativeCount":1712},{"id":"p11","role":"普通雜工 (工地清潔)","todayCount":4,"cumulativeCount":1712}],"machineryItems":[{"id":"mac1","name":"履帶式挖掘機 (怪手 PC200)","todayCount":3,"cumulativeCount":1040},{"id":"mac2","name":"全液壓輪胎式起重機 (45T 吊車)","todayCount":1,"cumulativeCount":320},{"id":"mac3","name":"臂架式混凝土泵浦壓送車 (36m)","todayCount":1,"cumulativeCount":95},{"id":"mac4","name":"迷你鏟裝機 (山貓 Bobcat)","todayCount":2,"cumulativeCount":680},{"id":"mac5","name":"高空作業剪刀車 (12m)","todayCount":2,"cumulativeCount":410},{"id":"mac6","name":"沉水式抽水機 (3 吋)","todayCount":6,"cumulativeCount":2568},{"id":"mac7","name":"柴油靜音型發電機 (150 kVA)","todayCount":2,"cumulativeCount":856}],"hasSpecialTechnician":"有","specialTechnicianNotes":"依「營造專業工程特定施工項目應置之技術士種類、比率或人數標準表」規定設置：鋼筋技術士 2 人（證號：180-001234、180-005678）、模板技術士 2 人（證號：181-002345、181-007890），本日均常駐工地執行技術監督與自主查核。","preWorkEducation":"有","newWorkerInsuranceAndTraining":"有","personalProtectiveEquip":"有","otherSafetyNotes":"1. 07:30 召開全員施工前勤前教育與工具箱會議 (TBM)，加強深開挖防墜措施、局限空間通風換氣宣導。\n2. 新進勞工 2 名完成 6 小時勞工安衛通識教育訓練，勞保加保手續已核對完成。\n3. 工區大門自動洗車台正常運轉，出場車輛底盤輪胎全數清洗乾淨無泥沙夾帶。\n4. 沿街面設置防溢座與沉砂池，排水水質清澈無排放污染，工區周圍定時灑水抑塵。","samplingTests":[{"id":"t1","testItem":"結構預拌混凝土 280kgf/cm² 抗壓試體 (每 100m³ 1 組，共 5 顆)","location":"B2F 基礎版第 3 區塊澆置口","qty":"2 組 (10 顆)","result":"已取樣製體養護中 (TAF 認證實驗室送驗)","remarks":"初凝前測量氯離子含量 0.048 kg/m³ (規範 \u003c 0.15 kg/m³，合格)"},{"id":"t2","testItem":"竹節鋼筋 SD420W D25 抗拉及冷彎試驗","location":"工地材料堆置區第 4 批進場","qty":"1 組 (3 支)","result":"合格 (報告編號：SGS-TW-2026-101901)","remarks":"降伏強度 465 MPa，抗拉強度 642 MPa，伸長率 16%"}],"subcontractorNotices":[{"id":"sn1","subcontractor":"宏碁鋼構工程有限公司","noticeContent":"B2F 第一區鋼結構梁柱吊裝完畢後，請於今日收工前將臨時螺栓更換為高阻扭剪型螺栓，並清理吊裝現場雜物。","deadline":"今日 17:00 前","status":"已改善"},{"id":"sn2","subcontractor":"大立基礎工程行","noticeContent":"第四層內支撐監測儀器線路應加裝保護套管，避免遭挖土機碰撞損壞。","deadline":"次日 10:00 前","status":"辦理中"}],"ownerInstructions":"捷運局二工處工務所主任於 10:30 會同監造工程師蒞臨工地督導，指示加強因應明日午後局部陣雨之基坑防汛排水演練，並核備 B2F 版隱蔽查驗紀錄。","siteInspections":"1. 勞檢處督檢員 14:00 入場實施秋季工安巡檢，開挖面安全護欄及防護網設置齊全，未發現違規事項。\n2. 自來水事業處及電力公司派員辦理中正路側外管線預埋會勘，管位確認無衝突。","weatherImpactAndSafety":"本日晴朗多雲，全日正常施作無受天候停工情形。本日工區無發生任何人員職業災害或設備損壞事故，累計安全無工安事故工時達 385,200 小時。","otherImportantNotes":"1. 明日預定進度：續辦 B2F 基礎版第 4 區鋼筋綁紮與混凝土澆置，預估混凝土需求量 180 m³。\n2. 預排明日 08:30 實施第三次監造會報。","siteDirectorName":"陳建宏","siteDirectorSignature":"","signedAt":"2026-10-19 17:30","qualityManagerName":"林志豪","safetyOfficerName":"王大偉","inspectorName":"張品管監造工程師"};
+
+    function renderData() {
+      document.getElementById('view-projectName').innerText = appData.projectName || '公共工程施工日誌';
+      document.getElementById('view-contractorName').innerText = appData.contractorName || '—';
+      
+      // Date formatting
+      const dateParts = (appData.logDate || '').split('-');
+      if (dateParts.length === 3) {
+        const rocYear = parseInt(dateParts[0]) - 1911;
+        document.getElementById('view-logDate').innerText = '民國 ' + rocYear + ' 年 ' + dateParts[1] + ' 月 ' + dateParts[2] + ' 日';
+      }
+
+      document.getElementById('view-weather').innerText = '上午【' + (appData.weatherMorning || '晴') + '】 下午【' + (appData.weatherAfternoon || '晴') + '】';
+
+      // Duration & Progress
+      document.getElementById('view-approvedDuration').innerText = appData.approvedDuration + ' 天';
+      document.getElementById('view-cumulativeDuration').innerText = appData.cumulativeDuration + ' 天';
+      document.getElementById('view-remainingDuration').innerText = appData.remainingDuration + ' 天';
+      document.getElementById('view-extensionDuration').innerText = appData.extensionDuration + ' 天';
+      document.getElementById('view-commenceDate').innerText = appData.commenceDate || '—';
+      document.getElementById('view-targetCompletionDate').innerText = appData.targetCompletionDate || '—';
+      document.getElementById('view-plannedProgress').innerText = appData.plannedProgress + '%';
+      document.getElementById('view-actualProgress').innerText = appData.actualProgress + '%';
+
+      const diff = (appData.actualProgress - appData.plannedProgress).toFixed(2);
+      document.getElementById('view-progressDiff').innerText = diff >= 0 ? ('超前 +' + diff + '%') : ('落後 ' + diff + '%');
+
+      // Construction items
+      const cBody = document.getElementById('view-constructionBody');
+      let cHtml = '';
+      (appData.constructionItems || []).forEach((item, idx) => {
+        cHtml += '<tr>' +
+          '<td class="border border-black p-1 text-center font-mono">' + (idx + 1) + '</td>' +
+          '<td class="border border-black p-1 font-medium">' + (item.itemName || '—') + '</td>' +
+          '<td class="border border-black p-1 text-center">' + (item.unit || '') + '</td>' +
+          '<td class="border border-black p-1 text-right font-mono">' + (item.contractQty || '0') + '</td>' +
+          '<td class="border border-black p-1 text-right font-mono font-semibold">' + (item.todayQty || '0') + '</td>' +
+          '<td class="border border-black p-1 text-right font-mono">' + (item.cumulativeQty || '0') + '</td>' +
+          '<td class="border border-black p-1 text-[11px]">' + (item.remarks || '—') + '</td>' +
+        '</tr>';
+      });
+
+      // Special items A and B
+      cHtml += '<tr class="bg-slate-50 font-semibold">' +
+        '<td class="border border-black p-1 text-center font-bold">A</td>' +
+        '<td colspan="6" class="border border-black p-1">' +
+          '<span class="font-bold">營造專業工程特定施工項目 (項目 A)：</span>' +
+          '<span>' + (appData.specificItemA || '無特定項目 A') + '</span>' +
+          (appData.specificItemADetails ? '<div class="text-[11px] font-normal text-slate-700 mt-0.5">' + appData.specificItemADetails + '</div>' : '') +
+        '</td></tr>';
+
+      cHtml += '<tr class="bg-slate-50 font-semibold">' +
+        '<td class="border border-black p-1 text-center font-bold">B</td>' +
+        '<td colspan="6" class="border border-black p-1">' +
+          '<span class="font-bold">營造專業工程特定施工項目 (項目 B)：</span>' +
+          '<span>' + (appData.specificItemB || '無特定項目 B') + '</span>' +
+          (appData.specificItemBDetails ? '<div class="text-[11px] font-normal text-slate-700 mt-0.5">' + appData.specificItemBDetails + '</div>' : '') +
+        '</td></tr>';
+      cBody.innerHTML = cHtml;
+
+      // Materials
+      const mBody = document.getElementById('view-materialBody');
+      let mHtml = '';
+      (appData.materialItems || []).forEach((mat, idx) => {
+        mHtml += '<tr>' +
+          '<td class="border border-black p-1 text-center font-mono">' + (idx + 1) + '</td>' +
+          '<td class="border border-black p-1 font-medium">' + (mat.name || '—') + '</td>' +
+          '<td class="border border-black p-1 text-center">' + (mat.unit || '') + '</td>' +
+          '<td class="border border-black p-1 text-right font-mono">' + (mat.contractQty || '0') + '</td>' +
+          '<td class="border border-black p-1 text-right font-mono font-semibold">' + (mat.todayQty || '0') + '</td>' +
+          '<td class="border border-black p-1 text-right font-mono">' + (mat.cumulativeQty || '0') + '</td>' +
+          '<td class="border border-black p-1 text-[11px]">' + (mat.remarks || '—') + '</td>' +
+        '</tr>';
+      });
+      mBody.innerHTML = mHtml;
+
+      // Personnel
+      const pBody = document.getElementById('view-personnelBody');
+      let pHtml = '';
+      let totalP = 0, totalCumP = 0;
+      (appData.personnelItems || []).forEach(p => {
+        totalP += Number(p.todayCount) || 0;
+        totalCumP += Number(p.cumulativeCount) || 0;
+        pHtml += '<tr>' +
+          '<td class="border border-black p-1">' + p.role + '</td>' +
+          '<td class="border border-black p-1 text-right font-mono">' + p.todayCount + '</td>' +
+          '<td class="border border-black p-1 text-right font-mono">' + p.cumulativeCount + '</td>' +
+        '</tr>';
+      });
+      pHtml += '<tr class="bg-slate-100 font-bold">' +
+        '<td class="border border-black p-1 text-center">合計出工</td>' +
+        '<td class="border border-black p-1 text-right font-mono">' + totalP + '</td>' +
+        '<td class="border border-black p-1 text-right font-mono">' + totalCumP + '</td>' +
+      '</tr>';
+      pBody.innerHTML = pHtml;
+
+      // Machinery
+      const macBody = document.getElementById('view-machineryBody');
+      let macHtml = '';
+      let totalMac = 0, totalCumMac = 0;
+      (appData.machineryItems || []).forEach(m => {
+        totalMac += Number(m.todayCount) || 0;
+        totalCumMac += Number(m.cumulativeCount) || 0;
+        macHtml += '<tr>' +
+          '<td class="border border-black p-1">' + m.name + '</td>' +
+          '<td class="border border-black p-1 text-right font-mono">' + m.todayCount + '</td>' +
+          '<td class="border border-black p-1 text-right font-mono">' + m.cumulativeCount + '</td>' +
+        '</tr>';
+      });
+      macHtml += '<tr class="bg-slate-100 font-bold">' +
+        '<td class="border border-black p-1 text-center">合計機具</td>' +
+        '<td class="border border-black p-1 text-right font-mono">' + totalMac + '</td>' +
+        '<td class="border border-black p-1 text-right font-mono">' + totalCumMac + '</td>' +
+      '</tr>';
+      macBody.innerHTML = macHtml;
+
+      // Section 4 Technicians
+      document.getElementById('view-technicianSummary').innerText = '是否須依規定設置：【' + (appData.hasSpecialTechnician === '有' ? '■ 有 / □ 無' : '□ 有 / ■ 無') + '】';
+      document.getElementById('view-technicianNotes').innerText = appData.specialTechnicianNotes || '—';
+
+      // Section 5 Safety
+      document.getElementById('view-preWorkEducation').innerText = appData.preWorkEducation === '有' ? '■ 有 / □ 無' : '□ 有 / ■ 無';
+      document.getElementById('view-newWorkerInsurance').innerText = appData.newWorkerInsuranceAndTraining;
+      document.getElementById('view-personalProtective').innerText = appData.personalProtectiveEquip === '有' ? '■ 有 / □ 無' : '□ 有 / ■ 無';
+      document.getElementById('view-otherSafetyNotes').innerText = appData.otherSafetyNotes || '無特殊說明。';
+
+      // Section 6 Sampling
+      const sBody = document.getElementById('view-samplingBody');
+      let sHtml = '';
+      (appData.samplingTests || []).forEach(t => {
+        sHtml += '<tr>' +
+          '<td class="border border-black p-1 font-medium">' + t.testItem + '</td>' +
+          '<td class="border border-black p-1">' + t.location + '</td>' +
+          '<td class="border border-black p-1 text-center font-mono">' + t.qty + '</td>' +
+          '<td class="border border-black p-1 font-semibold">' + t.result + '</td>' +
+          '<td class="border border-black p-1 text-[11px]">' + (t.remarks || '—') + '</td>' +
+        '</tr>';
+      });
+      if (!sHtml) sHtml = '<tr><td colspan="5" class="border border-black p-2 text-center text-slate-400">本日無取樣試驗事項</td></tr>';
+      sBody.innerHTML = sHtml;
+
+      // Section 7 Subcontractor
+      const subBody = document.getElementById('view-subcontractorBody');
+      let subHtml = '';
+      (appData.subcontractorNotices || []).forEach(n => {
+        subHtml += '<tr>' +
+          '<td class="border border-black p-1 font-medium">' + n.subcontractor + '</td>' +
+          '<td class="border border-black p-1">' + n.noticeContent + '</td>' +
+          '<td class="border border-black p-1 text-center font-mono text-[11px]">' + n.deadline + '</td>' +
+          '<td class="border border-black p-1 text-center font-semibold text-[11px]">' + n.status + '</td>' +
+        '</tr>';
+      });
+      if (!subHtml) subHtml = '<tr><td colspan="4" class="border border-black p-2 text-center text-slate-400">本日無通知事項</td></tr>';
+      subBody.innerHTML = subHtml;
+
+      // Section 8 Notes
+      document.getElementById('view-ownerInstructions').innerText = appData.ownerInstructions || '無特別指示。';
+      document.getElementById('view-siteInspections').innerText = appData.siteInspections || '無外部會勘或查核紀錄。';
+      document.getElementById('view-weatherImpact').innerText = appData.weatherImpactAndSafety || '全日無因天候停工，無工安災害。';
+      document.getElementById('view-otherNotes').innerText = appData.otherImportantNotes || '—';
+
+      // Signature
+      const sigContainer = document.getElementById('view-signatureContainer');
+      if (appData.siteDirectorSignature) {
+        sigContainer.innerHTML = '<img src="' + appData.siteDirectorSignature + '" class="max-h-16 max-w-full object-contain" alt="簽章">';
+      } else {
+        sigContainer.innerHTML = '<span class="text-base font-bold font-serif">' + (appData.siteDirectorName || '陳建宏') + ' (已登錄)</span>';
+      }
+      document.getElementById('view-signDate').innerText = '簽署時間：' + (appData.signedAt || appData.logDate);
+    }
+
+    function saveToLocalStorage() {
+      localStorage.setItem('pcc_construction_daily_log', JSON.stringify(appData));
+      alert('已成功儲存至瀏覽器本機儲存 (LocalStorage)！');
+    }
+
+    window.onload = function() {
+      const saved = localStorage.getItem('pcc_construction_daily_log');
+      if (saved) {
+        try { appData = JSON.parse(saved); } catch(e){}
+      }
+      renderData();
+    };
+  </script>
+</body>
+</html>

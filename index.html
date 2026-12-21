@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>徐閔宥｜個人 AI 學習歷程網站 (3×3 九宮格)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    }
+    .card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+    }
+    .modal-backdrop {
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800">
+
+  <!-- 頁首 Header -->
+  <header class="bg-slate-900 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-6 py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+      <div>
+        <div class="inline-block px-3 py-1 mb-3 text-xs font-semibold tracking-wider bg-amber-500 text-slate-900 rounded-full">
+          NKUST 土木工程系（二技部）｜期末總整合作品集
+        </div>
+        <h1 class="text-3xl md:text-4xl font-bold tracking-tight">徐閔宥（阿宥）｜個人 AI 學習歷程網站</h1>
+        <p class="mt-3 text-slate-300 max-w-2xl leading-relaxed">
+          好奇心重、喜歡動手做且樂於溝通的土木人。本網站完整收錄學期 1～9 單元 AI 實戰成果，涵蓋提示詞工程、自製 Gem、影音剪輯、監工日誌 App、GIS 通報系統、SQLite 工地管理系統、自主檢查 Bot 與 GitHub Skills 甘特圖。
+        </p>
+      </div>
+      <div class="shrink-0">
+        <button onclick="openModal(4)" class="w-full md:w-auto px-5 py-3 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold rounded-xl shadow transition flex items-center justify-center gap-2">
+          <span>▶ 觀看自我介紹影片</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3x3 九宮格主內容 -->
+  <main class="max-w-6xl mx-auto px-6 py-10">
+    <div class="mb-6 flex items-center justify-between flex-wrap gap-2">
+      <h2 class="text-xl font-bold text-slate-800">學期成果九宮格（點擊卡片檢視完整內容）</h2>
+      <span class="text-sm text-slate-500">公開免登入展示版</span>
+    </div>
+
+    <div id="grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- 由 JavaScript 動態渲染 9 張卡片 -->
+    </div>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-6xl mx-auto px-6 py-6 text-center text-sm text-slate-500">
+      © 2026 徐閔宥 (B115241119)｜國立高雄科技大學土木工程系（二技部）AI 學習歷程作品集
+    </div>
+  </footer>
+
+  <!-- 詳細內容 Modal -->
+  <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4" onclick="closeModalOnBackdrop(event)">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-start justify-between gap-4">
+        <div>
+          <div id="modal-unit" class="text-xs font-semibold text-amber-400 uppercase tracking-wider"></div>
+          <h3 id="modal-title" class="text-xl font-bold mt-1"></h3>
+        </div>
+        <button onclick="closeModal()" class="text-slate-300 hover:text-white text-2xl leading-none px-2">×</button>
+      </div>
+      <div id="modal-body" class="p-6 overflow-y-auto space-y-5 text-slate-700 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <script>
+    const units = [
+      {
+        id: 1,
+        unit: "單元 1",
+        unitTitle: "AI 基礎知識",
+        workTitle: "《AI 基礎知識》必修證書",
+        badge: "證書展示",
+        color: "bg-sky-50 border-sky-200 text-sky-700",
+        summary: "完成 AI 基礎知識課程學習與認證，取得必修完訓證書。",
+        content: `
+          <p class="text-slate-700">完成 AI 基礎知識必修課程認證，建立生成式 AI、提示詞概念與應用倫理的基礎。</p>
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 p-2">
+            <img src="./單元1《AI%20基礎知識》/IMG_8908.png" alt="AI 基礎知識必修證書" class="w-full h-auto rounded-lg" />
+          </div>
+        `
+      },
+      {
+        id: 2,
+        unit: "單元 2",
+        unitTitle: "網頁版提示詞 App",
+        workTitle: "《健身教練提示詞 APP》(.html)",
+        badge: "互動網頁",
+        color: "bg-emerald-50 border-emerald-200 text-emerald-700",
+        summary: "將結構化提示詞打造為單一 HTML 互動網頁工具。",
+        content: `
+          <p>將個人健身與訓練規劃需求設計為網頁版提示詞產生器，點擊下方按鈕即可在新分頁直接開啟並操作。</p>
+          <div class="flex flex-wrap gap-3">
+            <a href="./單元2%20網頁版《提示詞%20APP》/B115241119徐閔宥健身教練%20(1).html" target="_blank" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl shadow transition">
+              🚀 開啟健身教練提示詞 APP
+            </a>
+          </div>
+        `
+      },
+      {
+        id: 3,
+        unit: "單元 3",
+        unitTitle: "自製 GEM / GPT",
+        workTitle: "自製 AI 應用與圖片產出展示",
+        badge: "AI 助理",
+        color: "bg-violet-50 border-violet-200 text-violet-700",
+        summary: "建立專屬 Gemini Gem 助理，並展示實際產出圖片。",
+        content: `
+          <p>針對特定任務需求打造自製 Gemini Gem 助理，提供一鍵呼叫與高品質內容產出。點擊下方按鈕可前往公開分享頁面使用。</p>
+          <div class="flex flex-wrap gap-3">
+            <a href="https://gemini.google.com/gem/1Jb6EP4MIme7VHjnqjIGeiSrS8k5MBldC?usp=sharing" target="_blank" class="px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white font-semibold rounded-xl shadow transition">
+              ✨ 前往自製 Gem 公開連結
+            </a>
+          </div>
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 p-2">
+            <img src="./單元3%20自製%20GEM%20%20GPT/B115241119%20(1).png" alt="單元3 Gem 產出圖片" class="w-full h-auto rounded-lg" />
+          </div>
+        `
+      },
+      {
+        id: 4,
+        unit: "單元 4",
+        unitTitle: "個人影音剪輯",
+        workTitle: "《自我介紹影片》AI 腳本與剪輯",
+        badge: "影音嵌入",
+        color: "bg-rose-50 border-rose-200 text-rose-700",
+        summary: "結合 ChatGPT 分鏡腳本與 CapCut 剪輯完成的 2 分鐘自我介紹影片。",
+        content: `
+          <div class="aspect-video w-full rounded-xl overflow-hidden shadow border border-slate-200 bg-black">
+            <iframe class="w-full h-full" src="https://www.youtube.com/embed/R7jvcl--P5w" title="自我介紹影片" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <h4 class="font-bold text-slate-900 mb-2">影片基本規格</h4>
+              <ul class="list-disc list-inside space-y-1">
+                <li><strong>主題：</strong>自我介紹（2 分鐘）</li>
+                <li><strong>規格：</strong>16:9 橫式、1080p、H.264、MP4</li>
+              </ul>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <h4 class="font-bold text-slate-900 mb-2">製作與匯出步驟</h4>
+              <ol class="list-decimal list-inside space-y-1">
+                <li>使用 ChatGPT 產出分鏡與講稿。</li>
+                <li>匯入 CapCut 排序、加入自動字幕、AI 語音（TTS）與 BGM。</li>
+                <li>匯出 1080p、MP4、H.264 並移除浮水印。</li>
+              </ol>
+            </div>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm">
+            <h4 class="font-bold text-slate-900 mb-1">AI 提示詞（ChatGPT）</h4>
+            <p class="italic text-slate-600">「請為高科土木系徐閔宥（阿宥）製作一份 2 分鐘自我介紹腳本，包含籃球、排球、健身興趣與好奇心重、喜歡動手做、樂於溝通特質，每 5 秒分鏡，無文字。」</p>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm">
+            <h4 class="font-bold text-slate-900 mb-1">逐字稿內容</h4>
+            <p>「哈囉大家好，我是徐閔宥（阿宥），就讀高科大土木工程系。我是一個好奇心重、喜歡動手做且樂於溝通的人。平時熱愛打籃球、排球與健身，這讓我學會在壓力下與夥伴團隊合作。面對新事物時，我總是樂於拆解並動手嘗試。謝謝大家！」</p>
+          </div>
+        `
+      },
+      {
+        id: 5,
+        unit: "單元 5",
+        unitTitle: "Vibe Coding 與 AI 開發工具",
+        workTitle: "《土木工程監工日誌 App》",
+        badge: "App 實作",
+        color: "bg-amber-50 border-amber-200 text-amber-700",
+        summary: "對應台灣公共工程委員會標準格式的數位化施工日誌 App。",
+        content: `
+          <p>運用 Google AI Studio Build 開發單一 HTML 檔案的「公共工程施工日誌 App」，內嵌 Tailwind CSS 與 JavaScript，方便工程師在工地平板或手機快速填寫（完全免登入）。</p>
+          <div class="flex flex-wrap gap-3">
+            <a href="./單元5%20《土木工程監工日誌%20App》/公共工程施工日誌_2026-10-19_單一離線檔.html" target="_blank" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold rounded-xl shadow transition">
+              🛠️ 開啟土木工程監工日誌 App
+            </a>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm space-y-2">
+            <h4 class="font-bold text-slate-900">核心功能與表單結構</h4>
+            <ul class="list-disc list-inside space-y-1">
+              <li><strong>表頭基本資料：</strong>天氣、填表日期、工程名稱、廠商、工期與預定/實際進度%。</li>
+              <li><strong>施工概況與材料管理：</strong>支援動態新增/刪除列，追蹤本日與累計數量。</li>
+              <li><strong>人員與機具管理：</strong>記錄工別、機具名稱、本日與累計出工/使用數。</li>
+              <li><strong>特定施工項目技術士勾選：</strong>依規定設定有/無。</li>
+              <li><strong>職安衛與環境維護事項：</strong>勤前教育、勞保/安衛紀錄與個人防護具檢查。</li>
+              <li><strong>實務功能：</strong>工地主任簽章欄位、LocalStorage 自動儲存草稿、一鍵匯出 A4 列印/PDF。</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 6,
+        unit: "單元 6",
+        unitTitle: "GIS 建築物維護通報系統",
+        workTitle: "地理資訊與 Google Apps Script 串接",
+        badge: "GIS 系統",
+        color: "bg-cyan-50 border-cyan-200 text-cyan-700",
+        summary: "結合 GIS 定位與 Google 試算表自動寫入的建築物維護通報網頁。",
+        content: `
+          <p>透過 Google Apps Script (GAS) 部署公開網頁通報介面，讓使用者回報建築物維護問題並自動寫入後台試算表，實現資料即時彙整與管理。</p>
+          <div class="flex flex-wrap gap-3">
+            <a href="https://script.google.com/macros/s/AKfycbzKhP8mdStxOaUPiQiqlP_Oub7STDcZ-bd24F00ufdIZo_RTHFgCQm60Yu5sLGWzFJr5g/exec" target="_blank" class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white font-semibold rounded-xl shadow transition">
+              🗺️ 開啟 GIS 通報系統（GAS）
+            </a>
+          </div>
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 p-2">
+            <img src="./單元6%20%20GIS%20建築物維護通報系統/u6.png" alt="GIS 通報系統寫入截圖" class="w-full h-auto rounded-lg" />
+          </div>
+        `
+      },
+      {
+        id: 7,
+        unit: "單元 7",
+        unitTitle: "土木工地管理系統",
+        workTitle: "AI Agent + Streamlit + SQLite",
+        badge: "雲端部署",
+        color: "bg-indigo-50 border-indigo-200 text-indigo-700",
+        summary: "具備三表關聯 SQLite 資料庫與即時庫存紅燈預警的工地管理系統。",
+        content: `
+          <p>以 AI Agent 協助建置，採用 <strong>Python Streamlit</strong> 介面串接 <strong>SQLite (construction.db)</strong> 關聯式資料庫，完整支援 CRUD 與跨表查詢。</p>
+          <div class="flex flex-wrap gap-3">
+            <a href="https://civil-site-system-fdemykghdtufrpqkri6y5v.streamlit.app/" target="_blank" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl shadow transition">
+              🌐 開啟土木工地管理系統 (Streamlit)
+            </a>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border border-slate-200 rounded-xl overflow-hidden">
+              <thead class="bg-slate-100 text-slate-800">
+                <tr>
+                  <th class="p-3 text-left border-b">資料表名稱</th>
+                  <th class="p-3 text-left border-b">主鍵 / 外鍵</th>
+                  <th class="p-3 text-left border-b">欄位與關聯說明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b">
+                  <td class="p-3 font-mono font-semibold">vendors</td>
+                  <td class="p-3 font-mono">PK: vendor_id</td>
+                  <td class="p-3">廠商名稱、工種分類、聯絡電話、統編、配合評價</td>
+                </tr>
+                <tr class="border-b bg-slate-50">
+                  <td class="p-3 font-mono font-semibold">materials_log</td>
+                  <td class="p-3 font-mono">PK: log_id<br>FK: vendor_id</td>
+                  <td class="p-3">日期、材料名稱、進貨/領料、數量、單價、供貨廠商關聯、請款狀態</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono font-semibold">admin_equip</td>
+                  <td class="p-3 font-mono">PK: record_id</td>
+                  <td class="p-3">日期、類別（零用金/機具租借）、項目名稱、金額、核銷或借還狀態</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <strong>01 材料進出貨與預警：</strong>即時運算水泥/鋼筋/砂石/模板庫存，低於安全水位自動亮紅燈提醒叫料。
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <strong>02 協力廠商名錄：</strong>完整支援新增、查詢、修改、刪除（CRUD）與星等評價。
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <strong>03 進貨單據跨表查詢：</strong>透過 SQL JOIN 關聯廠商名稱與金額，一鍵切換請款對帳狀態。
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <strong>04 行政零用金與機具：</strong>雙軌登記便當費、五金耗材與小型機具借還追蹤。
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 8,
+        unit: "單元 8",
+        unitTitle: "《自主檢查表》Bot",
+        workTitle: "離線保密網頁版與巡檢紀錄",
+        badge: "線上工具",
+        color: "bg-teal-50 border-teal-200 text-teal-700",
+        summary: "結合本地端 Ollama 模型與離線網頁版表單的自主檢查工具。",
+        content: `
+          <p>建立離線保密網頁版《自主檢查表》工具，並搭配本地端 Ollama 進行安全設定與巡檢紀錄整理。</p>
+          <div class="flex flex-wrap gap-3">
+            <a href="./單元8《自主檢查表》/b1152419徐閔宥離線保密網頁版.html" target="_blank" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-500 text-white font-semibold rounded-xl shadow transition">
+              📋 開啟離線保密網頁版（線上操作）
+            </a>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 p-2">
+              <div class="text-xs font-semibold text-slate-500 mb-1">Ollama 設定畫面</div>
+              <img src="./單元8《自主檢查表》/b1152419徐閔宥Ollama.png" alt="Ollama 設定截圖" class="w-full h-auto rounded-lg" />
+            </div>
+            <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 p-2">
+              <div class="text-xs font-semibold text-slate-500 mb-1">巡檢紀錄 1</div>
+              <img src="./單元8《自主檢查表》/b1152419徐閔宥巡檢紀錄1.png" alt="巡檢紀錄1" class="w-full h-auto rounded-lg" />
+            </div>
+          </div>
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 p-2">
+            <div class="text-xs font-semibold text-slate-500 mb-1">巡檢紀錄 2</div>
+            <img src="./單元8《自主檢查表》/b1152419徐閔宥巡檢紀錄2.png" alt="巡檢紀錄2" class="w-full h-auto rounded-lg" />
+          </div>
+        `
+      },
+      {
+        id: 9,
+        unit: "單元 9",
+        unitTitle: "技能包及 GitHub Skills",
+        workTitle: "《工地進度甘特圖與里程碑》App",
+        badge: "GitHub Pages",
+        color: "bg-orange-50 border-orange-200 text-orange-700",
+        summary: "經安全掃毒驗證的 GitHub AI Skill 實作，並部署為公開甘特圖 App。",
+        content: `
+          <p>挑選 GitHub AI 技能包並經 VirusTotal 安全掃描確認後，導入 AI 開發工具打造「工地進度甘特圖與里程碑視覺化 App」，支援 WBS 編輯、狀態篩選與 localStorage 自動儲存，並已部署至 GitHub Pages。</p>
+          <div class="flex flex-wrap gap-3">
+            <a href="https://mason95624-crypto.github.io/civil-gantt-app/" target="_blank" class="px-5 py-2.5 bg-orange-500 hover:bg-orange-400 text-white font-semibold rounded-xl shadow transition">
+              📊 開啟甘特圖 App (GitHub Pages)
+            </a>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 p-2">
+              <img src="./單元9%20技能包及%20GitHub%20Skills/單元9.png" alt="單元9 成果截圖1" class="w-full h-auto rounded-lg" />
+            </div>
+            <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 p-2">
+              <img src="./單元9%20技能包及%20GitHub%20Skills/單元9-1.png" alt="單元9 成果截圖2" class="w-full h-auto rounded-lg" />
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    const grid = document.getElementById("grid");
+    grid.innerHTML = units.map(item => `
+      <div onclick="openModal(${item.id})" class="card cursor-pointer bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between shadow-sm">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${item.color}">${item.badge}</span>
+            <span class="text-xs font-mono text-slate-400">0${item.id} / 09</span>
+          </div>
+          <div class="text-sm font-semibold text-slate-500">${item.unit}</div>
+          <h3 class="text-2xl font-bold text-slate-900 mt-0.5">${item.unitTitle}</h3>
+          <p class="text-sm font-medium text-amber-600 mt-1">${item.workTitle}</p>
+          <p class="text-sm text-slate-500 mt-3 leading-relaxed">${item.summary}</p>
+        </div>
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-slate-700">
+          <span>檢視完整成果</span>
+          <span class="text-amber-500">→</span>
+        </div>
+      </div>
+    `).join("");
+
+    function openModal(id) {
+      const item = units.find(u => u.id === id);
+      if (!item) return;
+      document.getElementById("modal-unit").textContent = `${item.unit}｜${item.workTitle}`;
+      document.getElementById("modal-title").textContent = item.unitTitle;
+      document.getElementById("modal-body").innerHTML = item.content;
+      const modal = document.getElementById("modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.getElementById("modal-body").innerHTML = "";
+      document.body.style.overflow = "";
+    }
+
+    function closeModalOnBackdrop(event) {
+      if (event.target.id === "modal") closeModal();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+  </script>
+</body>
+</html>

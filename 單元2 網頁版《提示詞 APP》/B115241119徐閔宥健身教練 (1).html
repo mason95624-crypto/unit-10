@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusFit - 大學生專屬健身與飲食客製化規劃系統</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js for nutrition and progress visuals -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            },
+            accent: {
+              500: '#3b82f6',
+              600: '#2563eb',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Microsoft JhengHei', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-full flex flex-col antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+          <i class="fa-solid fa-dumbbell text-xl"></i>
+        </div>
+        <div>
+          <span class="text-xl font-bold bg-gradient-to-r from-brand-700 to-brand-500 bg-clip-text text-transparent">CampusFit</span>
+          <span class="hidden sm:inline-block text-xs text-slate-500 ml-2 px-2 py-0.5 bg-slate-100 rounded-full">大學生健身飲食指南</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center space-x-2">
+        <button id="reassess-btn" onclick="openAssessmentModal()" class="px-3.5 py-1.5 text-xs sm:text-sm font-medium text-brand-700 bg-brand-50 hover:bg-brand-100 rounded-lg transition-colors flex items-center gap-1.5">
+          <i class="fa-solid fa-sliders"></i>
+          <span>重新評估需求</span>
+        </button>
+        <button onclick="exportPlanSummary()" class="px-3.5 py-1.5 text-xs sm:text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5">
+          <i class="fa-solid fa-share-nodes"></i>
+          <span class="hidden sm:inline">複製個人方案</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+
+    <!-- Top Profile Summary Banner -->
+    <div id="profile-summary-card" class="bg-gradient-to-r from-slate-900 via-slate-800 to-brand-950 text-white rounded-2xl p-5 sm:p-6 shadow-xl relative overflow-hidden">
+      <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <span id="user-badge-gender" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-brand-500/20 text-brand-300 border border-brand-500/30">大學生夥伴</span>
+            <span id="user-badge-goal" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">增肌減脂</span>
+            <span id="user-badge-dorm" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">外食超商族</span>
+          </div>
+          <h1 id="user-welcome-title" class="text-xl sm:text-2xl font-bold tracking-tight text-white">歡迎使用！讓科學健身為你的大學生活加分 🚀</h1>
+          <p id="user-summary-text" class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
+            根據你的身體數據與校園生活型態，我們已為你客製化訓練部位焦點、TDEE 熱量計算與便利超商/外食搭配菜單。
+          </p>
+        </div>
+
+        <!-- Metric Highlights Grid -->
+        <div class="grid grid-cols-3 gap-3 bg-slate-800/80 p-3 rounded-xl border border-slate-700/60 min-w-[280px]">
+          <div class="text-center">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400">BMI 指數</span>
+            <div id="stat-bmi" class="text-base sm:text-lg font-bold text-emerald-400">22.1</div>
+            <span id="stat-bmi-status" class="text-[10px] text-slate-300">標準</span>
+          </div>
+          <div class="text-center border-x border-slate-700/80">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400">每日 TDEE</span>
+            <div id="stat-tdee" class="text-base sm:text-lg font-bold text-amber-400">2150 kcal</div>
+            <span class="text-[10px] text-slate-300">維持熱量</span>
+          </div>
+          <div class="text-center">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400">建議蛋白質</span>
+            <div id="stat-protein" class="text-base sm:text-lg font-bold text-blue-400">120 g</div>
+            <span class="text-[10px] text-slate-300">約 4.8 份</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex border-b border-slate-200 overflow-x-auto no-scrollbar gap-2 sm:gap-6">
+      <button onclick="switchTab('workout')" id="tab-btn-workout" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-brand-600 text-brand-600 flex items-center gap-2 whitespace-nowrap transition-colors">
+        <i class="fa-solid fa-dumbbell"></i>
+        <span>訓練部位與課表規劃</span>
+      </button>
+      <button onclick="switchTab('diet')" id="tab-btn-diet" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 whitespace-nowrap transition-colors">
+        <i class="fa-solid fa-utensils"></i>
+        <span>校園與超商飲食建議</span>
+      </button>
+      <button onclick="switchTab('calculator')" id="tab-btn-calculator" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 whitespace-nowrap transition-colors">
+        <i class="fa-solid fa-calculator"></i>
+        <span>熱量與三大營養分析</span>
+      </button>
+      <button onclick="switchTab('checklist')" id="tab-btn-checklist" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 whitespace-nowrap transition-colors">
+        <i class="fa-solid fa-list-check"></i>
+        <span>每日實踐打卡</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: WORKOUT RECOMMENDATIONS -->
+    <div id="tab-content-workout" class="tab-panel space-y-6">
+      <!-- Muscle Focus & Rationale -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Target Focus Explanation Card -->
+        <div class="lg:col-span-1 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-bullseye text-brand-600"></i>
+                <span>大學生適合訓練哪些部分？</span>
+              </h2>
+            </div>
+            
+            <p id="focus-summary-desc" class="text-sm text-slate-600 leading-relaxed mb-4">
+              長期久坐讀書與滑手機容易造成圓肩駝背、核心力量不足與下肢緊繃。大學生健身的黃金原則是**「大肌群優先 + 姿勢矯正 + 核心穩定」**。
+            </p>
+
+            <div id="focus-tags-list" class="space-y-3">
+              <!-- Dynamic Focus Items Inserted via JS -->
+            </div>
+          </div>
+
+          <div class="mt-6 p-3.5 bg-amber-50 border border-amber-200/60 rounded-xl text-amber-800 text-xs flex items-start gap-2.5">
+            <i class="fa-solid fa-lightbulb text-amber-600 mt-0.5"></i>
+            <div>
+              <strong>課業與訓練平衡心法：</strong> 每次訓練時間控制在 45-60 分鐘內即可，選考前一週可改為低強度維持，避免中樞神經過度疲勞影響備考。
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Plan Interactive Schedule -->
+        <div class="lg:col-span-2 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-calendar-days text-brand-600"></i>
+                <span id="routine-title">推薦週訓練菜單</span>
+              </h2>
+              <span id="routine-subtitle" class="text-xs text-slate-500">針對你的運動天數與器材條件精準匹配</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">目前頻率:</span>
+              <span id="current-frequency-tag" class="px-2.5 py-1 text-xs font-semibold bg-brand-100 text-brand-800 rounded-lg">每週 3 天</span>
+            </div>
+          </div>
+
+          <!-- Routine Days Cards -->
+          <div id="workout-days-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Dynamically populated workout days -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Exercise Library Accordion / Grid -->
+      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-list-ol text-brand-600"></i>
+            <span>本日動作實務執行與解剖重點</span>
+          </h3>
+          <span class="text-xs text-slate-400">點擊可切換動作詳情</span>
+        </div>
+
+        <div id="exercise-list-details" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Dynamic Exercise Cards -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: DIET & NUTRITION RECOMMENDATIONS -->
+    <div id="tab-content-diet" class="tab-panel hidden space-y-6">
+      
+      <!-- Diet Context Header -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-store"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-slate-900">7-11 / 全家便利商店</h4>
+            <p class="text-xs text-slate-500 mt-0.5">高蛋白即食組合、熱量標示清晰，適合趕課搭餐。</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-bowl-food"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-slate-900">大學學生食堂 / 自助餐</h4>
+            <p class="text-xs text-slate-500 mt-0.5">CP值最高，學會「挑選去皮主菜與綠色蔬菜」。</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-mug-hot"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-slate-900">宿舍輕料理 / 無火調理</h4>
+            <p class="text-xs text-slate-500 mt-0.5">快煮鍋、快煮壺即可快速補充優質蛋白質與纖維。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meal Combo Generator for University Students -->
+      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-utensils text-brand-600"></i>
+              <span>外食與超商「高CP值」推薦組合菜單</span>
+            </h3>
+            <p class="text-xs text-slate-500">專為預算有限、無設備的大學生設計的實用菜單</p>
+          </div>
+
+          <!-- Category filter buttons -->
+          <div class="flex flex-wrap gap-1.5" id="diet-category-filters">
+            <button onclick="filterDietCategory('all')" class="diet-filter-btn px-3 py-1 text-xs font-semibold rounded-lg bg-brand-600 text-white">全部方案</button>
+            <button onclick="filterDietCategory('便利商店')" class="diet-filter-btn px-3 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">超商快捷搭</button>
+            <button onclick="filterDietCategory('學食自助餐')" class="diet-filter-btn px-3 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">學食自助餐</button>
+            <button onclick="filterDietCategory('宿舍小資族')" class="diet-filter-btn px-3 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">宿舍簡易料理</button>
+          </div>
+        </div>
+
+        <div id="diet-combos-container" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Dynamically populated diet cards -->
+        </div>
+      </div>
+
+      <!-- Student Grocery Shopping List / Hacks -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+          <h4 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-cart-shopping text-emerald-600"></i>
+            <span>超商與量販超市避坑與補給清單</span>
+          </h4>
+          <ul class="space-y-2.5 text-xs text-slate-600">
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-check text-emerald-500 mt-0.5"></i>
+              <span><strong>蛋白質首選：</strong> 即食雞胸肉、茶葉蛋（去蛋黃1-2顆避免脂肪過高）、無糖濃豆漿、希臘優格、水煮鮪魚罐頭。</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-check text-emerald-500 mt-0.5"></i>
+              <span><strong>優質碳水：</strong> 地瓜、地瓜粥、蒸玉米、全麥吐司、燕麥飲、飯糰（優先選擇鮪魚/雞肉等原型食物）。</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-xmark text-rose-500 mt-0.5"></i>
+              <span><strong>外食地雷警訊：</strong> 避免炸雞腿便當（裹粉油炸熱量翻倍）、濃湯羹麵、手搖飲（含糖陷阱）。</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+          <h4 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-wallet text-amber-600"></i>
+            <span>大學生高CP值飲食省錢技巧</span>
+          </h4>
+          <div class="space-y-3 text-xs text-slate-600">
+            <div class="p-2.5 bg-slate-50 rounded-lg">
+              <strong class="text-slate-800">1. 利用超商友善時光 / i珍食：</strong> 晚上7點後購買打折的沙拉與雞胸肉，蛋白質成本可大幅下降 30%。
+            </div>
+            <div class="p-2.5 bg-slate-50 rounded-lg">
+              <strong class="text-slate-800">2. 自備大容量蛋白粉：</strong> 買一桶乳清蛋白（或純植物蛋白粉），每份成本僅約 25-35 元，提供 20-25g 蛋白質，CP值超越任何肉類。
+            </div>
+            <div class="p-2.5 bg-slate-50 rounded-lg">
+              <strong class="text-slate-800">3. 自助餐夾菜策略：</strong> 多夾蒸蛋、豆腐、地瓜葉，主菜選滷雞腿去皮，白飯請阿姨換半碗或自行秤重。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: CALORIE & MACRO CALCULATOR -->
+    <div id="tab-content-calculator" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Form Controls -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <h3 class="text-base font-bold text-slate-900 pb-2 border-b border-slate-100 flex items-center gap-2">
+            <i class="fa-solid fa-calculator text-brand-600"></i>
+            <span>個人數據微調</span>
+          </h3>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">生理性別</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="calc-gender-male" onclick="updateGender('male')" class="py-2 text-xs font-medium rounded-lg border border-brand-600 bg-brand-50 text-brand-700">男性</button>
+              <button id="calc-gender-female" onclick="updateGender('female')" class="py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50">女性</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">身高 (cm)</label>
+              <input type="number" id="calc-height" value="172" min="120" max="220" oninput="calculateEnergyData()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">體重 (kg)</label>
+              <input type="number" id="calc-weight" value="65" min="30" max="150" oninput="calculateEnergyData()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">年齡 (歲)</label>
+            <input type="number" id="calc-age" value="20" min="16" max="35" oninput="calculateEnergyData()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">日常活動量</label>
+            <select id="calc-activity" onchange="calculateEnergyData()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="1.2">久坐族（大多在上課、上網、缺乏運動）</option>
+              <option value="1.375" selected>輕度活動（每週運動 1-3 天）</option>
+              <option value="1.55">中度活動（每週運動 3-5 天，常走動）</option>
+              <option value="1.725">高度活動（每週運動 6-7 天，高強度）</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">健身目標</label>
+            <select id="calc-goal" onchange="calculateEnergyData()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="recomp" selected>體態雕塑 / 增肌減脂平衡</option>
+              <option value="fat_loss">健康減脂 (-300~500 kcal)</option>
+              <option value="muscle_gain">精準增肌 (+200~300 kcal)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Visual Chart & Results -->
+        <div class="lg:col-span-2 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 pb-2 border-b border-slate-100 mb-4">
+              熱量消耗與三大營養素比例分析
+            </h3>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+              <div class="bg-slate-50 p-3 rounded-xl text-center border border-slate-100">
+                <span class="text-[10px] text-slate-500">基礎代謝率 (BMR)</span>
+                <div id="calc-res-bmr" class="text-base font-bold text-slate-800">1580 kcal</div>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl text-center border border-slate-100">
+                <span class="text-[10px] text-slate-500">每日總消耗 (TDEE)</span>
+                <div id="calc-res-tdee" class="text-base font-bold text-amber-600">2172 kcal</div>
+              </div>
+              <div class="bg-brand-50 p-3 rounded-xl text-center border border-brand-100">
+                <span class="text-[10px] text-brand-700 font-medium">建議每日目標熱量</span>
+                <div id="calc-res-target-cal" class="text-lg font-bold text-brand-700">2172 kcal</div>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl text-center border border-slate-100">
+                <span class="text-[10px] text-slate-500">每日建議飲水量</span>
+                <div id="calc-res-water" class="text-base font-bold text-blue-600">2250 ml</div>
+              </div>
+            </div>
+
+            <!-- Chart & Macros breakdown -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <div class="h-48 relative flex items-center justify-center">
+                <canvas id="macroChart"></canvas>
+              </div>
+
+              <div class="space-y-3">
+                <div class="p-3 bg-blue-50 border border-blue-100 rounded-xl flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-blue-500"></span>
+                    <span class="text-xs font-medium text-slate-700">蛋白質 (Protein)</span>
+                  </div>
+                  <div class="text-right">
+                    <span id="macro-protein-g" class="text-sm font-bold text-blue-700">130 g</span>
+                    <span id="macro-protein-cal" class="text-[10px] text-slate-500 block">520 kcal</span>
+                  </div>
+                </div>
+
+                <div class="p-3 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                    <span class="text-xs font-medium text-slate-700">碳水化合物 (Carbs)</span>
+                  </div>
+                  <div class="text-right">
+                    <span id="macro-carbs-g" class="text-sm font-bold text-emerald-700">244 g</span>
+                    <span id="macro-carbs-cal" class="text-[10px] text-slate-500 block">976 kcal</span>
+                  </div>
+                </div>
+
+                <div class="p-3 bg-amber-50 border border-amber-100 rounded-xl flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                    <span class="text-xs font-medium text-slate-700">脂肪 (Fats)</span>
+                  </div>
+                  <div class="text-right">
+                    <span id="macro-fat-g" class="text-sm font-bold text-amber-700">60 g</span>
+                    <span id="macro-fat-cal" class="text-[10px] text-slate-500 block">540 kcal</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+            * 算法基於 Mifflin-St Jeor 國際標準公式算得，為大學生進行日常運動與飲食計算的最佳基準。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: DAILY CHECKLIST & TIMER -->
+    <div id="tab-content-checklist" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Interactive Checklist Card -->
+        <div class="md:col-span-2 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-square-check text-brand-600"></i>
+              <span>大學生每日健康執行清單</span>
+            </h3>
+            <span id="checklist-progress-text" class="text-xs font-medium text-brand-700 bg-brand-50 px-2.5 py-1 rounded-md">完成度: 0%</span>
+          </div>
+
+          <div class="space-y-2.5" id="checklist-items">
+            <!-- Dynamic Checkboxes -->
+          </div>
+        </div>
+
+        <!-- Rest Interval Timer Widget -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between text-center">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 mb-1 flex items-center justify-center gap-2">
+              <i class="fa-solid fa-stopwatch text-brand-600"></i>
+              <span>組間休息計時器</span>
+            </h3>
+            <p class="text-xs text-slate-500 mb-4">訓練時精準掌控組間休息時間</p>
+
+            <div class="w-36 h-36 mx-auto rounded-full border-4 border-brand-500/20 bg-brand-50/50 flex flex-col items-center justify-center relative mb-4">
+              <span id="timer-display" class="text-3xl font-extrabold text-slate-800">01:00</span>
+              <span class="text-[10px] text-slate-400">REST</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mb-4">
+              <button onclick="setTimer(30)" class="py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700">30 秒</button>
+              <button onclick="setTimer(60)" class="py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700">60 秒</button>
+              <button onclick="setTimer(90)" class="py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700">90 秒</button>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button id="timer-start-btn" onclick="toggleTimer()" class="flex-1 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-medium text-sm transition-colors flex items-center justify-center gap-2">
+              <i class="fa-solid fa-play"></i>
+              <span>開始計時</span>
+            </button>
+            <button onclick="resetTimer()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl font-medium text-sm transition-colors">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL: ASSESSMENT WIZARD -->
+  <div id="assessment-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-200 opacity-0 pointer-events-none">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden border border-slate-100 flex flex-col max-h-[90vh]">
+      
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-user-gear text-brand-400"></i>
+          <h3 class="font-bold text-base">大學生健身與飲食需求診斷</h3>
+        </div>
+        <button onclick="closeAssessmentModal()" class="text-slate-400 hover:text-white transition-colors">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body Form -->
+      <div class="p-6 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <div>
+          <label class="block font-semibold text-slate-800 mb-1">1. 你的生理性別與基礎數據</label>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <span class="text-[11px] text-slate-500">性別</span>
+              <select id="modal-gender" class="w-full mt-1 p-2 border border-slate-300 rounded-lg">
+                <option value="male">男</option>
+                <option value="female">女</option>
+              </select>
+            </div>
+            <div>
+              <span class="text-[11px] text-slate-500">身高 (cm)</span>
+              <input type="number" id="modal-height" value="172" class="w-full mt-1 p-2 border border-slate-300 rounded-lg">
+            </div>
+            <div>
+              <span class="text-[11px] text-slate-500">體重 (kg)</span>
+              <input type="number" id="modal-weight" value="65" class="w-full mt-1 p-2 border border-slate-300 rounded-lg">
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-800 mb-1">2. 主要健身目標</label>
+          <select id="modal-goal" class="w-full p-2 border border-slate-300 rounded-lg">
+            <option value="posture">矯正久坐體態 (改善圓肩/駝背/腰酸)</option>
+            <option value="recomp" selected>增肌減脂 (體態美化與線條)</option>
+            <option value="fat_loss">高效減脂 (消除小腹脂肪)</option>
+            <option value="strength">提升力量與體能 (消除上課疲勞)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-800 mb-1">3. 校園飲食與住宿型態</label>
+          <select id="modal-diet" class="w-full p-2 border border-slate-300 rounded-lg">
+            <option value="convenience" selected>外食超商族 (7-11 / 全家 / 外賣為主)</option>
+            <option value="canteen">學食自助餐族 (學校食堂 / 平價便當)</option>
+            <option value="dorm_cook">宿舍/套房輕料理 (有快煮鍋/微波爐)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-800 mb-1">4. 每週可訓練天數與器材</label>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <span class="text-[11px] text-slate-500">天數</span>
+              <select id="modal-freq" class="w-full mt-1 p-2 border border-slate-300 rounded-lg">
+                <option value="2">每週 2 天 (效率全身)</option>
+                <option value="3" selected>每週 3 天 (經典推拉腿/上下一休一)</option>
+                <option value="4">每週 4 天 (上下肢分劃)</option>
+              </select>
+            </div>
+            <div>
+              <span class="text-[11px] text-slate-500">主要器材</span>
+              <select id="modal-equip" class="w-full mt-1 p-2 border border-slate-300 rounded-lg">
+                <option value="gym" selected>校園健身房 / 連鎖健身房</option>
+                <option value="dorm_dumbbells">宿舍徒手 + 啞鈴/彈力帶</option>
+                <option value="bodyweight">純宿舍徒手自重</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
+        <button onclick="closeAssessmentModal()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800">取消</button>
+        <button onclick="applyAssessmentData()" class="px-5 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md transition-colors">
+          生成專屬規劃方案
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Toast Notification Box -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-brand-400"></i>
+    <span id="toast-msg" class="text-xs font-medium">已成功更新規劃！</span>
+  </div>
+
+  <script>
+    // User Profile State
+    let userState = {
+      gender: 'male',
+      height: 172,
+      weight: 65,
+      age: 20,
+      activity: 1.375,
+      goal: 'recomp', // 'posture', 'recomp', 'fat_loss', 'strength'
+      dietStyle: 'convenience', // 'convenience', 'canteen', 'dorm_cook'
+      freq: 3,
+      equipment: 'gym'
+    };
+
+    // Exercise Preset Database
+    const workoutPresets = {
+      2: [
+        {
+          day: 'Day 1',
+          name: '全身綜合強化 A (腿/胸/背)',
+          focus: '大肌群基礎力量與心肺',
+          exercises: [
+            { name: '高杯深蹲 / 槓鈴深蹲', sets: '3-4 組', reps: '8-12 次', note: '訓練股四頭肌與臀大肌，燃燒高熱量' },
+            { name: '啞鈴/槓鈴臥推', sets: '3-4 組', reps: '8-12 次', note: '強化胸大肌與三頭肌' },
+            { name: '滑輪下拉 / 引體向上', sets: '3-4 組', reps: '10-12 次', note: '改善久坐圓肩，打造V型背脊' },
+            { name: '棒式 (Plank)', sets: '3 組', reps: '45-60 秒', note: '核心肌群穩定，保護腰椎' }
+          ]
+        },
+        {
+          day: 'Day 2',
+          name: '全身綜合強化 B (後鏈/肩/核心)',
+          focus: '姿勢矯正在意度與臀腿',
+          exercises: [
+            { name: '羅馬尼亞硬舉 (RDL)', sets: '3-4 組', reps: '10-12 次', note: '強化膕繩肌與臀部，改善久坐緊繃' },
+            { name: '啞鈴肩推 (Overhead Press)', sets: '3 組', reps: '10-12 次', note: '立體肩線與上肢力量' },
+            { name: '坐姿划船 (Seated Row)', sets: '3-4 組', reps: '10-12 次', note: '強化上背中下斜方肌，改善駝背' },
+            { name: '死蟲式 (Deadbug)', sets: '3 組', reps: '每邊 12 次', note: '核心控制與骨盆中立訓練' }
+          ]
+        }
+      ],
+      3: [
+        {
+          day: 'Day 1',
+          name: '推系列 (Push Day)',
+          focus: '胸肌、肩膀前中束、三頭肌',
+          exercises: [
+            { name: '平板槓鈴/啞鈴臥推', sets: '4 組', reps: '8-10 次', note: '胸大肌主要發力，建立胸部基礎厚度' },
+            { name: '上斜啞鈴臥推', sets: '3 組', reps: '10-12 次', note: '飽滿上胸，提升穿衣好看度' },
+            { name: '坐姿啞鈴肩推', sets: '3 組', reps: '10-12 次', note: '三角肌前中束發展' },
+            { name: '三頭肌滑輪下壓', sets: '3 組', reps: '12-15 次', note: '手臂後側線條強化' }
+          ]
+        },
+        {
+          day: 'Day 2',
+          name: '拉系列 (Pull Day)',
+          focus: '背部肌群、後三角肌、二頭肌',
+          exercises: [
+            { name: '高位下拉 (Lat Pulldown)', sets: '4 組', reps: '10-12 次', note: '背闊肌寬度建立，改善下垂感' },
+            { name: '坐姿纜繩划船', sets: '3 組', reps: '10-12 次', note: '中背與菱形肌厚度，伸展久坐胸肌' },
+            { name: '反向飛鳥 (Face Pull)', sets: '3 組', reps: '15 次', note: '【大學生必做】後三角肌與外旋肌群，救圓肩' },
+            { name: '啞鈴彎舉', sets: '3 組', reps: '12 次', note: '手臂前側二頭肌充血' }
+          ]
+        },
+        {
+          day: 'Day 3',
+          name: '腿與核心系列 (Legs & Core Day)',
+          focus: '股四頭、臀肌、膕繩肌、腹肌',
+          exercises: [
+            { name: '深蹲 (Squat)', sets: '4 組', reps: '8-10 次', note: '下肢力量之王，釋放全身生長激素' },
+            { name: '羅馬尼亞硬舉 (RDL)', sets: '3 組', reps: '10-12 次', note: '腿後側與臀大肌拉伸' },
+            { name: '保加利亞分腿蹲', sets: '3 組', reps: '每腿 10 次', note: '改善雙腿力量不平衡，強化臀部' },
+            { name: '懸垂舉腿 / 懸空捲腹', sets: '3 組', reps: '15 次', note: '下腹部與核心緊實' }
+          ]
+        }
+      ],
+      4: [
+        {
+          day: 'Day 1',
+          name: '上肢力量 A (Upper Push/Pull)',
+          focus: '上身大肌群抗阻',
+          exercises: [
+            { name: '槓鈴臥推', sets: '4 組', reps: '6-8 次', note: '力量型上肢堆疊' },
+            { name: '槓鈴划船', sets: '4 組', reps: '8-10 次', note: '背部整體厚度' },
+            { name: '啞鈴肩推', sets: '3 組', reps: '10 次', note: '肩部基礎力量' },
+            { name: '面拉 (Facepull)', sets: '3 組', reps: '15 次', note: '肩關節健康保護' }
+          ]
+        },
+        {
+          day: 'Day 2',
+          name: '下肢力量 A (Lower Body)',
+          focus: '臀腿主升段',
+          exercises: [
+            { name: '傳統硬舉 / 傳統深蹲', sets: '4 組', reps: '6-8 次', note: '全身神經系統刺激' },
+            { name: '腿多功能推舉機 (Leg Press)', sets: '3 組', reps: '10-12 次', note: '股四頭肌充血' },
+            { name: '坐姿腿彎舉', sets: '3 組', reps: '12 次', note: '膕繩肌孤立訓練' },
+            { name: '腹肌輪 / 懸垂舉腿', sets: '3 組', reps: '12 次', note: '核心抗伸展' }
+          ]
+        },
+        {
+          day: 'Day 3',
+          name: '上肢肌肥大 B (Upper Body)',
+          focus: '線條雕塑與孤立充血',
+          exercises: [
+            { name: '上斜啞鈴臥推', sets: '3 組', reps: '10-12 次', note: '上胸充血' },
+            { name: '單臂啞鈴划船', sets: '3 組', reps: '10-12 次', note: '單側背肌活動度' },
+            { name: '啞鈴側平舉 (Lateral Raise)', sets: '4 組', reps: '12-15 次', note: '打造肩部肩峰寬度' },
+            { name: '二頭槓鈴彎舉 + 三頭頭頂伸展', sets: '3 組', reps: '12 次', note: '超級組手臂線條' }
+          ]
+        },
+        {
+          day: 'Day 4',
+          name: '下肢與姿勢矯正 B (Lower & Core)',
+          focus: '臀腿與骨盆矯正',
+          exercises: [
+            { name: '槓鈴臀推 (Hip Thrust)', sets: '4 組', reps: '10-12 次', note: '臀大肌孤立最高效益' },
+            { name: '保加利亞分腿蹲', sets: '3 組', reps: '10 次', note: '單腿穩定度' },
+            { name: '小腿提踵', sets: '3 組', reps: '15 次', note: '踝關節與小腿力量' },
+            { name: '側棒式 (Side Plank)', sets: '3 組', reps: '每邊 45 秒', note: '腰方肌與核心側鍊' }
+          ]
+        }
+      ]
+    };
+
+    // Diet Preset Combo Database
+    const dietCombos = [
+      {
+        category: '便利商店',
+        name: '7-11 高蛋白增肌減脂配',
+        price: '約 $105-120 元',
+        protein: '38 g',
+        calories: '480 kcal',
+        items: ['紐奧良雞胸肉 1 包', '石安牧場香燻茶葉蛋 1 顆', '光泉高纖無糖濃豆漿 1 瓶', '蒸地瓜小顆 1 塊'],
+        tip: '趕課時 3 分鐘即可購齊，高蛋白質且低負擔。'
+      },
+      {
+        category: '便利商店',
+        name: '全家外食低熱量輕食組',
+        price: '約 $95-110 元',
+        protein: '32 g',
+        calories: '410 kcal',
+        items: ['金家勻體雞胸肉 1 包', '媽媽煮藝蒸蛋 1 杯', '全家義式烤蔬菜沙拉 1 盒 (和風醬半包)', '黑豆漿 1 瓶'],
+        tip: '補充大量膳食纖維，適合當日坐著讀書時間長的同學。'
+      },
+      {
+        category: '學食自助餐',
+        name: '校園自助餐「聰明挑選」組合',
+        price: '約 $80-100 元',
+        protein: '35 g',
+        calories: '550 kcal',
+        items: ['主菜：滷雞腿去皮 或 清蒸魚 1 份', '副菜：番茄炒蛋 + 蒸豆腐 + 兩份綠色蔬菜', '主食：五穀飯/紫米飯 2/3 碗'],
+        tip: '菜湯油汁盡量瀝乾，避免炸排骨與醬汁拌飯。'
+      },
+      {
+        category: '宿舍小資族',
+        name: '宿舍快煮鍋「5分鐘高蛋白湯」',
+        price: '約 $55-70 元',
+        protein: '36 g',
+        calories: '430 kcal',
+        items: ['水煮蛋/打蛋 2 顆', '水煮鮪魚罐頭 (瀝油) 1/2 罐', '高麗菜/青江菜 1 大把', '關東煮冬粉 或 燕麥片 4 湯匙'],
+        tip: '快煮鍋零油煙，加少許鹽與胡椒粉調味即可，極省預算。'
+      },
+      {
+        category: '便利商店',
+        name: '運動前 30 分鐘能量補充組',
+        price: '約 $45 元',
+        protein: '8 g',
+        calories: '220 kcal',
+        items: ['香蕉 1 根', '黑咖啡 / 無糖綠茶 1 瓶'],
+        tip: '香蕉提供快吸收碳水，咖啡因提升訓練專注度與脂肪燃燒。'
+      },
+      {
+        category: '宿舍小資族',
+        name: '省錢乳清高蛋白特調',
+        price: '約 $35 元',
+        protein: '28 g',
+        calories: '180 kcal',
+        items: ['1 湯匙濃縮乳清蛋白粉', '無糖豆漿 或 低脂牛奶 250ml', '大燕麥片 20g (視目標加減)'],
+        tip: '大學生補充蛋白質最平價方案，平均 1g 蛋白質低於 1 元。'
+      }
+    ];
+
+    // Checklist Items Template
+    const defaultChecklist = [
+      { id: 1, text: '喝足 2000-2500ml 清水 (幫助肌肉合成與新陳代謝)', done: false },
+      { id: 2, text: '達成今日蛋白質目標 (每公斤體重 1.5-1.8g)', done: false },
+      { id: 3, text: '完成排定的健身訓練 或 15 分鐘久坐伸展拉筋', done: false },
+      { id: 4, text: '閱讀/滑手機每 50 分鐘，站立活動 3 分鐘', done: false },
+      { id: 5, text: '睡足 7-8 小時 (生長激素分泌關鍵時間)', done: false }
+    ];
+
+    let macroChartInstance = null;
+    let timerInterval = null;
+    let timerSeconds = 60;
+    let isTimerRunning = false;
+
+    // Initialize Dashboard Page
+    window.onload = function() {
+      renderWorkoutProgram();
+      renderDietCombos();
+      calculateEnergyData();
+      renderChecklist();
+    };
+
+    // Switch Main Tabs
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('border-brand-600', 'text-brand-600');
+        btn.classList.add('border-transparent', 'text-slate-500');
+      });
+
+      const activePanel = document.getElementById(`tab-content-${tabName}`);
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+
+      if (activePanel) activePanel.classList.remove('hidden');
+      if (activeBtn) {
+        activeBtn.classList.remove('border-transparent', 'text-slate-500');
+        activeBtn.classList.add('border-brand-600', 'text-brand-600');
+      }
+
+      if (tabName === 'calculator') {
+        setTimeout(calculateEnergyData, 50);
+      }
+    }
+
+    // Modal Control
+    function openAssessmentModal() {
+      const modal = document.getElementById('assessment-modal');
+      modal.classList.remove('pointer-events-none', 'opacity-0');
+      modal.classList.add('opacity-100');
+
+      // Sync current state into form
+      document.getElementById('modal-gender').value = userState.gender;
+      document.getElementById('modal-height').value = userState.height;
+      document.getElementById('modal-weight').value = userState.weight;
+      document.getElementById('modal-goal').value = userState.goal;
+      document.getElementById('modal-diet').value = userState.dietStyle;
+      document.getElementById('modal-freq').value = userState.freq;
+      document.getElementById('modal-equip').value = userState.equipment;
+    }
+
+    function closeAssessmentModal() {
+      const modal = document.getElementById('assessment-modal');
+      modal.classList.remove('opacity-100');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    function applyAssessmentData() {
+      userState.gender = document.getElementById('modal-gender').value;
+      userState.height = parseFloat(document.getElementById('modal-height').value) || 170;
+      userState.weight = parseFloat(document.getElementById('modal-weight').value) || 65;
+      userState.goal = document.getElementById('modal-goal').value;
+      userState.dietStyle = document.getElementById('modal-diet').value;
+      userState.freq = parseInt(document.getElementById('modal-freq').value) || 3;
+      userState.equipment = document.getElementById('modal-equip').value;
+
+      // Sync values to calculator panel
+      document.getElementById('calc-height').value = userState.height;
+      document.getElementById('calc-weight').value = userState.weight;
+      document.getElementById('calc-goal').value = userState.goal;
+
+      // Re-render components
+      renderWorkoutProgram();
+      calculateEnergyData();
+      updateProfileBadges();
+
+      closeAssessmentModal();
+      showToast('已根據你的校園需求更新客製方案！');
+    }
+
+    function updateProfileBadges() {
+      const genderText = userState.gender === 'male' ? '男大學生' : '女大學生';
+      document.getElementById('user-badge-gender').textContent = genderText;
+
+      const goalMap = {
+        'posture': '姿態矯正焦點',
+        'recomp': '增肌減脂雙向',
+        'fat_loss': '高效燃脂降體脂',
+        'strength': '全身體能強化'
+      };
+      document.getElementById('user-badge-goal').textContent = goalMap[userState.goal] || '目標明確';
+
+      const dietMap = {
+        'convenience': '超商外食族',
+        'canteen': '校園自助餐族',
+        'dorm_cook': '宿舍簡便調理'
+      };
+      document.getElementById('user-badge-dorm').textContent = dietMap[userState.dietStyle] || '校園飲食';
+    }
+
+    function renderWorkoutProgram() {
+      const daysData = workoutPresets[userState.freq] || workoutPresets[3];
+      document.getElementById('current-frequency-tag').textContent = `每週 ${userState.freq} 天`;
+
+      // Dynamic Focus Items based on goal
+      const focusContainer = document.getElementById('focus-tags-list');
+      focusContainer.innerHTML = '';
+
+      const focusItems = [
+        { title: '上背與後三角肌 (救圓肩駝背)', desc: '大量久坐用電腦易使胸肌緊繃、背肌無力。透過面拉 (Facepull) 與划船恢復背部支撐。', icon: 'fa-child-reaching', color: 'text-blue-600', bg: 'bg-blue-50' },
+        { title: '臀大肌與腿後鏈 (救久坐塌臀)', desc: '羅馬尼亞硬舉與深蹲能激活睡著的臀肌，減輕下背痛並促進代謝。', icon: 'fa-person-walking', color: 'text-emerald-600', bg: 'bg-emerald-50' },
+        { title: '核心抗伸展 (骨盆中立)', desc: '棒式與死蟲式訓練深層腹橫肌，讓體態打直，精神更充沛。', icon: 'fa-shield-halved', color: 'text-amber-600', bg: 'bg-amber-50' }
+      ];
+
+      focusItems.forEach(item => {
+        const div = document.createElement('div');
+        div.className = `p-3 rounded-xl ${item.bg} flex items-start gap-3`;
+        div.innerHTML = `
+          <div class="${item.color} mt-0.5 text-base">
+            <i class="fa-solid ${item.icon}"></i>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-slate-800">${item.title}</h4>
+            <p class="text-[11px] text-slate-600 mt-0.5">${item.desc}</p>
+          </div>
+        `;
+        focusContainer.appendChild(div);
+      });
+
+      // Render Days Cards
+      const daysContainer = document.getElementById('workout-days-container');
+      daysContainer.innerHTML = '';
+
+      daysData.forEach((dayInfo, idx) => {
+        const dayCard = document.createElement('div');
+        dayCard.className = `border border-slate-200 rounded-xl p-4 bg-slate-50/50 hover:bg-white hover:shadow-md transition-all cursor-pointer ${idx === 0 ? 'ring-2 ring-brand-500 bg-white' : ''}`;
+        dayCard.onclick = () => renderExerciseDetails(dayInfo);
+
+        dayCard.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-brand-700 bg-brand-100 px-2 py-0.5 rounded">${dayInfo.day}</span>
+            <span class="text-[10px] text-slate-400">${dayInfo.exercises.length} 個動作</span>
+          </div>
+          <h4 class="text-sm font-bold text-slate-900">${dayInfo.name}</h4>
+          <p class="text-xs text-slate-500 mt-1">${dayInfo.focus}</p>
+        `;
+        daysContainer.appendChild(dayCard);
+      });
+
+      // Default load first day exercises
+      if (daysData.length > 0) {
+        renderExerciseDetails(daysData[0]);
+      }
+    }
+
+    function renderExerciseDetails(dayInfo) {
+      const container = document.getElementById('exercise-list-details');
+      container.innerHTML = '';
+
+      dayInfo.exercises.forEach(ex => {
+        const exCard = document.createElement('div');
+        exCard.className = 'p-4 rounded-xl border border-slate-200 bg-slate-50 hover:border-brand-300 transition-colors';
+        exCard.innerHTML = `
+          <div class="flex items-start justify-between mb-2">
+            <h5 class="text-sm font-bold text-slate-900">${ex.name}</h5>
+            <span class="text-xs font-semibold text-brand-600 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded-md">${ex.sets} × ${ex.reps}</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${ex.note}</p>
+        `;
+        container.appendChild(exCard);
+      });
+    }
+
+    function renderDietCombos(filterCat = 'all') {
+      const container = document.getElementById('diet-combos-container');
+      container.innerHTML = '';
+
+      const filtered = filterCat === 'all' 
+        ? dietCombos 
+        : dietCombos.filter(c => c.category === filterCat);
+
+      filtered.forEach(combo => {
+        const card = document.createElement('div');
+        card.className = 'border border-slate-200 rounded-2xl p-5 bg-white shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between';
+        
+        let itemsList = combo.items.map(item => `<li class="flex items-center gap-1.5"><i class="fa-solid fa-angle-right text-brand-500 text-[10px]"></i> ${item}</li>`).join('');
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md border border-brand-100">${combo.category}</span>
+              <span class="text-xs font-bold text-slate-700">${combo.price}</span>
+            </div>
+            <h4 class="text-base font-bold text-slate-900 mb-3">${combo.name}</h4>
+            
+            <div class="flex items-center gap-3 bg-slate-50 p-2.5 rounded-xl mb-3 text-xs">
+              <div><span class="text-slate-400">蛋白質:</span> <strong class="text-blue-600">${combo.protein}</strong></div>
+              <div class="border-l border-slate-200 pl-3"><span class="text-slate-400">總熱量:</span> <strong class="text-amber-600">${combo.calories}</strong></div>
+            </div>
+
+            <ul class="text-xs text-slate-600 space-y-1.5 mb-4">
+              ${itemsList}
+            </ul>
+          </div>
+
+          <div class="p-2.5 bg-brand-50/60 rounded-xl text-[11px] text-brand-900 border border-brand-100">
+            <i class="fa-solid fa-circle-info text-brand-600 mr-1"></i> ${combo.tip}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function filterDietCategory(cat) {
+      document.querySelectorAll('.diet-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-brand-600', 'text-white');
+        btn.classList.add('bg-slate-100', 'text-slate-600');
+      });
+      event.target.classList.remove('bg-slate-100', 'text-slate-600');
+      event.target.classList.add('bg-brand-600', 'text-white');
+
+      renderDietCombos(cat);
+    }
+
+    function updateGender(g) {
+      userState.gender = g;
+      document.getElementById('calc-gender-male').className = g === 'male' ? 'py-2 text-xs font-medium rounded-lg border border-brand-600 bg-brand-50 text-brand-700' : 'py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+      document.getElementById('calc-gender-female').className = g === 'female' ? 'py-2 text-xs font-medium rounded-lg border border-brand-600 bg-brand-50 text-brand-700' : 'py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+      calculateEnergyData();
+    }
+
+    function calculateEnergyData() {
+      const h = parseFloat(document.getElementById('calc-height').value) || 172;
+      const w = parseFloat(document.getElementById('calc-weight').value) || 65;
+      const a = parseInt(document.getElementById('calc-age').value) || 20;
+      const act = parseFloat(document.getElementById('calc-activity').value) || 1.375;
+      const goal = document.getElementById('calc-goal').value || 'recomp';
+
+      // BMI
+      const bmi = (w / ((h / 100) * (h / 100))).toFixed(1);
+      document.getElementById('stat-bmi').textContent = bmi;
+      let bmiStatus = '標準';
+      if (bmi < 18.5) bmiStatus = '體重過輕';
+      else if (bmi >= 24 && bmi < 27) bmiStatus = '過重';
+      else if (bmi >= 27) bmiStatus = '輕度肥胖';
+      document.getElementById('stat-bmi-status').textContent = bmiStatus;
+
+      // BMR Mifflin-St Jeor Formula
+      let bmr = 10 * w + 6.25 * h - 5 * a;
+      bmr = userState.gender === 'male' ? bmr + 5 : bmr - 161;
+
+      const tdee = Math.round(bmr * act);
+      document.getElementById('stat-tdee').textContent = `${tdee} kcal`;
+      document.getElementById('calc-res-bmr').textContent = `${Math.round(bmr)} kcal`;
+      document.getElementById('calc-res-tdee').textContent = `${tdee} kcal`;
+
+      // Target Calorie
+      let targetCal = tdee;
+      if (goal === 'fat_loss') targetCal = Math.round(tdee - 400);
+      else if (goal === 'muscle_gain') targetCal = Math.round(tdee + 250);
+
+      document.getElementById('calc-res-target-cal').textContent = `${targetCal} kcal`;
+
+      // Recommended Water (35ml per kg)
+      document.getElementById('calc-res-water').textContent = `${Math.round(w * 35)} ml`;
+
+      // Macros Calculation
+      // Protein: 1.8g / kg for recomp/muscle, 1.6g / kg for fat loss
+      const proteinG = Math.round(w * 1.8);
+      const proteinCal = proteinG * 4;
+
+      // Fat: 25% of total calories
+      const fatCal = Math.round(targetCal * 0.25);
+      const fatG = Math.round(fatCal / 9);
+
+      // Carbs: Remaining calories
+      const carbsCal = targetCal - proteinCal - fatCal;
+      const carbsG = Math.round(carbsCal / 4);
+
+      document.getElementById('stat-protein').textContent = `${proteinG} g`;
+      document.getElementById('macro-protein-g').textContent = `${proteinG} g`;
+      document.getElementById('macro-protein-cal').textContent = `${proteinCal} kcal`;
+
+      document.getElementById('macro-carbs-g').textContent = `${carbsG} g`;
+      document.getElementById('macro-carbs-cal').textContent = `${carbsCal} kcal`;
+
+      document.getElementById('macro-fat-g').textContent = `${fatG} g`;
+      document.getElementById('macro-fat-cal').textContent = `${fatCal} kcal`;
+
+      updateMacroChart(proteinCal, carbsCal, fatCal);
+    }
+
+    function updateMacroChart(protein, carbs, fat) {
+      const ctx = document.getElementById('macroChart').getContext('2d');
+      if (macroChartInstance) {
+        macroChartInstance.destroy();
+      }
+
+      macroChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['蛋白質', '碳水化合物', '脂肪'],
+          datasets: [{
+            data: [protein, carbs, fat],
+            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return ` ${context.label}: ${context.raw} kcal`;
+                }
+              }
+            }
+          },
+          cutout: '75%'
+        }
+      });
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklist-items');
+      container.innerHTML = '';
+
+      defaultChecklist.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between cursor-pointer hover:bg-slate-100 transition-colors';
+        div.onclick = () => toggleChecklistItem(index);
+
+        div.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-5 h-5 rounded-md border ${item.done ? 'bg-brand-600 border-brand-600 text-white' : 'border-slate-300 bg-white'} flex items-center justify-center transition-colors">
+              ${item.done ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+            </div>
+            <span class="text-xs sm:text-sm font-medium ${item.done ? 'line-through text-slate-400' : 'text-slate-700'}">${item.text}</span>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+
+      updateChecklistProgress();
+    }
+
+    function toggleChecklistItem(index) {
+      defaultChecklist[index].done = !defaultChecklist[index].done;
+      renderChecklist();
+    }
+
+    function updateChecklistProgress() {
+      const doneCount = defaultChecklist.filter(i => i.done).length;
+      const pct = Math.round((doneCount / defaultChecklist.length) * 100);
+      document.getElementById('checklist-progress-text').textContent = `完成度: ${pct}%`;
+    }
+
+    // Timer Logic
+    function setTimer(sec) {
+      if (isTimerRunning) toggleTimer();
+      timerSeconds = sec;
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+      const s = (timerSeconds % 60).toString().padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timer-start-btn');
+      if (isTimerRunning) {
+        clearInterval(timerInterval);
+        isTimerRunning = false;
+        btn.innerHTML = '<i class="fa-solid fa-play"></i> <span>開始計時</span>';
+        btn.classList.remove('bg-amber-600');
+        btn.classList.add('bg-brand-600');
+      } else {
+        isTimerRunning = true;
+        btn.innerHTML = '<i class="fa-solid fa-pause"></i> <span>暫停</span>';
+        btn.classList.remove('bg-brand-600');
+        btn.classList.add('bg-amber-600');
+
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            btn.innerHTML = '<i class="fa-solid fa-play"></i> <span>開始計時</span>';
+            btn.classList.remove('bg-amber-600');
+            btn.classList.add('bg-brand-600');
+            showToast('⏰ 組間休息結束！準備開始下一組！');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      if (isTimerRunning) toggleTimer();
+      timerSeconds = 60;
+      updateTimerDisplay();
+    }
+
+    function exportPlanSummary() {
+      const tdee = document.getElementById('stat-tdee').textContent;
+      const protein = document.getElementById('stat-protein').textContent;
+      const gender = userState.gender === 'male' ? '男' : '女';
+      
+      const summaryText = `🏋️ CampusFit 大學生專屬健身與飲食規劃：
+---------------------------------
+👤 個人背景：${gender}學生 | ${userState.height}cm / ${userState.weight}kg
+🎯 健身目標：${document.getElementById('user-badge-goal').textContent}
+🔥 每日 TDEE 熱量：${tdee}
+🥩 每日蛋白質建議：${protein}
+💪 每週訓練頻率：每週 ${userState.freq} 天 (${userState.equipment === 'gym' ? '健身房' : '宿舍徒手/啞鈴'})
+🥗 飲食型態：${document.getElementById('user-badge-dorm').textContent}
+---------------------------------
+來自 CampusFit 大學生健身指南助手`;
+
+      // Copy using document.execCommand('copy') for iframe compatibility
+      const dummy = document.createElement('textarea');
+      document.body.appendChild(dummy);
+      dummy.value = summaryText;
+      dummy.select();
+      document.execCommand('copy');
+      document.body.removeChild(dummy);
+
+      showToast('已將個人方案複製到剪貼簿，可分享至備忘錄！');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+      }, 3000);
+    }
+  </script>
+<script src="/lib/enable.js" type="text/javascript"></script></body>
+</html>
