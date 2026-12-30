@@ -37,7 +37,7 @@
         </p>
       </div>
 
-             <div class="shrink-0 flex flex-col sm:flex-row gap-3">
+      <div class="shrink-0 flex flex-col sm:flex-row gap-3">
         <button onclick="openIntroModal()" class="w-full md:w-auto px-5 py-3 bg-white hover:bg-slate-100 text-slate-900 font-bold rounded-xl shadow transition flex items-center justify-center gap-2">
           <span>📄 個人介紹（碩專班報名資料）</span>
         </button>
@@ -45,7 +45,7 @@
           <span>▶ 觀看自我介紹影片</span>
         </button>
       </div>
-
+    </div>
   </header>
 
   <!-- 3x3 九宮格主內容 -->
@@ -188,10 +188,9 @@
             <a href="./單元5%20《土木工程監工日誌%20App》/公共工程施工日誌_2026-10-19_單一離線檔.html" target="_blank" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold rounded-xl shadow transition">
               🛠️ 開啟土木工程監工日誌 App
             </a>
-                        <a href="https://ai.studio/apps/4b4de0e7-4ff3-417d-b4bf-1d84dc7d6352" target="_blank" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl shadow transition">
+            <a href="https://ai.studio/apps/4b4de0e7-4ff3-417d-b4bf-1d84dc7d6352" target="_blank" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl shadow transition">
               🛠️ 開啟 AI Studio 互動版（需登入 Google）
             </a>
-
           </div>
           <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm space-y-2">
             <h4 class="font-bold text-slate-900">核心功能與表單結構</h4>
@@ -382,7 +381,8 @@
       document.getElementById("modal-body").innerHTML = "";
       document.body.style.overflow = "";
     }
-      function openIntroModal() {
+
+    function openIntroModal() {
       document.getElementById("modal-unit").textContent = "個人介紹｜國立高雄科技大學 116 學年度碩士在職專班報名資料";
       document.getElementById("modal-title").textContent = "徐閔宥（阿宥）｜自傳、學習研究計畫與師長推薦";
       document.getElementById("modal-body").innerHTML = `
@@ -443,10 +443,6 @@
       document.body.style.overflow = "hidden";
     }
 
-    }
-
-
-    
     function closeModalOnBackdrop(event) {
       if (event.target.id === "modal") closeModal();
     }
