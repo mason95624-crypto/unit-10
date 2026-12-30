@@ -37,7 +37,7 @@
         </p>
       </div>
 
-      <div class="shrink-0 flex flex-col sm:flex-row gap-3">
+             <div class="shrink-0 flex flex-col sm:flex-row gap-3">
         <button onclick="openIntroModal()" class="w-full md:w-auto px-5 py-3 bg-white hover:bg-slate-100 text-slate-900 font-bold rounded-xl shadow transition flex items-center justify-center gap-2">
           <span>📄 個人介紹（碩專班報名資料）</span>
         </button>
@@ -45,7 +45,7 @@
           <span>▶ 觀看自我介紹影片</span>
         </button>
       </div>
-    </div>
+
   </header>
 
   <!-- 3x3 九宮格主內容 -->
@@ -188,9 +188,10 @@
             <a href="./單元5%20《土木工程監工日誌%20App》/公共工程施工日誌_2026-10-19_單一離線檔.html" target="_blank" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold rounded-xl shadow transition">
               🛠️ 開啟土木工程監工日誌 App
             </a>
-            <a href="https://ai.studio/apps/4b4de0e7-4ff3-417d-b4bf-1d84dc7d6352" target="_blank" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl shadow transition">
+                        <a href="https://ai.studio/apps/4b4de0e7-4ff3-417d-b4bf-1d84dc7d6352" target="_blank" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl shadow transition">
               🛠️ 開啟 AI Studio 互動版（需登入 Google）
             </a>
+
           </div>
           <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm space-y-2">
             <h4 class="font-bold text-slate-900">核心功能與表單結構</h4>
@@ -381,60 +382,23 @@
       document.getElementById("modal-body").innerHTML = "";
       document.body.style.overflow = "";
     }
-
     function openIntroModal() {
-      document.getElementById("modal-unit").textContent = "個人介紹｜國立高雄科技大學 116 學年度碩士在職專班報名資料";
-      document.getElementById("modal-title").textContent = "徐閔宥（阿宥）｜自傳、學習研究計畫與師長推薦";
+      document.getElementById("modal-unit").textContent = "個人介紹｜國立高雄科技大學 碩專班報名資料";
+      document.getElementById("modal-title").textContent = "徐閔宥（阿宥）｜自我介紹與學習研究計畫";
       document.getElementById("modal-body").innerHTML = `
         <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm space-y-1">
           <p><strong>姓名：</strong>徐閔宥（阿宥）</p>
-          <p><strong>報考系所：</strong>國立高雄科技大學 土木工程系（碩士在職專班）</p>
-          <p><strong>學歷背景：</strong></p>
-          <ul class="list-disc list-inside pl-2 space-y-0.5 text-slate-700">
-            <li>正修科技大學 土木工程系（五專部／副學士，110.09–115.06）</li>
-            <li>國立高雄科技大學 土木工程系（二技部／就讀中，115.09–117.06）</li>
-          </ul>
-          <p class="pt-1"><strong>核心專長：</strong>土木與測量實務（導線／水準／全測站）、透地雷達外業、AI 提示詞工程、Excel 與網頁自動化工具開發</p>
-          <p class="text-xs text-slate-500">※ 為保護個人隱私，公開展示版已隱去生日、電話、地址、Email 及師長聯絡資訊。</p>
+          <p><strong>學歷：</strong>國立高雄科技大學 土木工程系（二技部）／前完成五專學業</p>
+          <p><strong>特質：</strong>好奇心重、喜歡動手做、樂於溝通、追求完美</p>
+          <p><strong>專業技能：</strong>土木工程與測量實務、AI 提示詞工程、自動化工具（Python / Streamlit / Google Apps Script）</p>
         </div>
-
-        <div class="space-y-4 text-sm leading-relaxed text-slate-700">
-          <section class="space-y-1.5">
-            <h4 class="font-bold text-slate-900 text-base border-l-4 border-amber-500 pl-2">一、個人自傳與經歷亮點</h4>
-            <p>成長於重視品德與相互陪伴的家庭，養成尊重師長、腳踏實地與勇於挑戰的態度。五專就讀正修科技大學土木工程科後，逐漸對土木與測量產生濃厚興趣：</p>
-            <ul class="list-disc list-inside pl-2 space-y-1">
-              <li><strong>產學與外業實戰：</strong>二年級起參與教師產學計畫，赴戶外執行「透地雷達」外業調查，學習前置作業、動線規劃與團隊協作。</li>
-              <li><strong>測量助教與檢定訓練：</strong>三年級下學期起擔任測量教學助理，協助指導印尼專班、五專及大學部學生進行導線測量、水準測量與全測站操作；並協助辦理乙級工程測量、地籍測量訓練與全國測繪競賽相關活動。</li>
-              <li><strong>自律與生活態度：</strong>課餘維持規律健身重訓習慣，保持良好體力與專注力。</li>
-            </ul>
-          </section>
-
-          <section class="space-y-1.5">
-            <h4 class="font-bold text-slate-900 text-base border-l-4 border-amber-500 pl-2">二、學習與研究計畫摘要</h4>
-            <ul class="list-disc list-inside pl-2 space-y-1">
-              <li><strong>學習與實務歷程：</strong>透過土壤力學、運輸工程及工址調查建立紮實理論基礎，並主動結合數位工具（Excel 工程經濟分析、工地管理網頁系統、施工日誌 App）解決實務問題。</li>
-              <li><strong>報考動機：</strong>期盼透過高科大碩專班兼顧理論深度與實務應用的平台，提前接觸營建業界視野，結合土木專業與數位技術，提升解決現場痛點的能力。</li>
-              <li><strong>修課與研究規劃：</strong>
-                <br>・<em>碩一：</em>修習核心必修，奠定研究方法與數據分析基礎，參與專題研討釐清論文方向。
-                <br>・<em>碩一升碩二至碩二上：</em>確立結合營建管理或數位應用的論文題目，選定指導教授，完成計畫書口試與資料蒐集分析。
-                <br>・<em>碩二下：</em>撰寫並修正論文，預計兩年內順利通過口試。
-              </li>
-              <li><strong>個人生活安排：</strong>課業優先、同步準備地籍測量乙級等專業證照，並維持每週規律運動習慣。</li>
-              <li><strong>生涯規劃：</strong>短期投入營建工程、營造廠或工程顧問領域；中期深耕並將數位工具應用於專案實務；長期成為兼具專業技術深度與專案管理視野的核心工程人才。</li>
-            </ul>
-          </section>
-
-          <section class="space-y-2">
-            <h4 class="font-bold text-slate-900 text-base border-l-4 border-amber-500 pl-2">三、師長推薦函摘錄（正修科技大學土木與空間資訊系）</h4>
-            <div class="bg-amber-50/70 p-3 rounded-lg border border-amber-200 space-y-1">
-              <p class="font-bold text-slate-900">張東烱 教授推薦重點：</p>
-              <p>「除了課堂認真學習外，也曾擔任教學助理，協助指導印尼專班、五專部及大學部學生進行導線測量、水準測量、閉合導線測量及全測站操作等實習課程……不僅加深了對測量技術的理解，也培養了溝通協調與團隊合作能力。」</p>
-            </div>
-            <div class="bg-amber-50/70 p-3 rounded-lg border border-amber-200 space-y-1">
-              <p class="font-bold text-slate-900">王金鐘 教授推薦重點：</p>
-              <p>「做事主動積極，認真負責，思考縝密，邏輯思考能力佳，深具相當好的研究能力……跟老師去戶外作透地雷達的方式，瞭解並學習前置作業、如何運作與動線規劃，試著站在主導者的立場思考，展現敬業樂群、團隊合作的精神。」</p>
-            </div>
-          </section>
+        <div class="space-y-3 text-sm leading-relaxed">
+          <h4 class="font-bold text-slate-900 text-base">一、報考動機</h4>
+          <p>在土木工程學習與實作過程中，我深刻體會到將 AI 工具與自動化流程導入工程管理（如監工日誌、自主檢查、進度甘特圖與 GIS 通報系統）的價值，因此期盼透過研究所進修，進一步結合土木專業與數位科技。</p>
+          <h4 class="font-bold text-slate-900 text-base">二、修課與學習規劃</h4>
+          <p>在學期間預計強化工程管理、資料分析與 AI 應用相關課程，持續透過實作專案累積解決實務問題的能力。</p>
+          <h4 class="font-bold text-slate-900 text-base">三、未來展望</h4>
+          <p>畢業後期望能成為兼具土木工程底子與數位工具開發能力的跨領域人才，為工程品質與效率提升貢獻所長。</p>
         </div>
       `;
       const modal = document.getElementById("modal");
@@ -443,6 +407,8 @@
       document.body.style.overflow = "hidden";
     }
 
+
+    
     function closeModalOnBackdrop(event) {
       if (event.target.id === "modal") closeModal();
     }
